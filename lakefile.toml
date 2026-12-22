@@ -1,6 +1,9 @@
-name = "PaperProofs"
-version = "1.0.0"
-keywords = ["math"]
+name = "MatrixEfficiencyZeroMulEngines"
+version = "1.1.0"
+description = "158 Lean 4 theorems (PALOMAR-2026-12-22-000144) formalizing exact O(N^2 log N) F_5^d projective-prefix incidence RingCircuits, blind operator identification, and zero-multiplier signed-ternary Horner AddCircuits."
+homepage = "https://artcog.org"
+license = "MIT"
+keywords = ["math", "matrix-multiplication", "circuit-complexity", "zero-multiplier", "formal-verification"]
 defaultTargets = ["PaperProofs", "Challenge", "Solution"]
 srcDir = "lean"
 
