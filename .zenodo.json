@@ -1,7 +1,7 @@
 {
   "upload_type": "software",
   "title": "Matrix-Efficiency-Zero-Mul-Engines: Lean 4 Proofs, C11 / 0-DSP RTL, and Pure-Rust + CUDA PTX Drop-In LLM Runtime",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "access_right": "open",
   "license": "mit",
   "language": "eng",

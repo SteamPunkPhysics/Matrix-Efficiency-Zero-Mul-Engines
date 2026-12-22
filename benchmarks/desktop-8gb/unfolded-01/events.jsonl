@@ -1,0 +1,416 @@
+{"t": 4834980070500, "event": "start", "phase": "startup", "case": "", "output_number": null, "mode": "unfolded", "model": "Qwen/Qwen2.5-7B", "revision": "d149729398750b98c0af14eb82c78cfe92750796", "utc": "2026-12-21T00:10:36.301303+00:00", "pid": 39620, "python": "3.13.1 (tags/v3.13.1:0671451, Dec  3 2024, 19:06:28) [MSC v.1942 64 bit (AMD64)]", "framework": "framework-v1.1 507e59913dd0fe184c163a6a8a4601383a573729", "backend_reference": "5294f8e97429c9ba7b75d12adaec2e70abdfe832"}
+{"t": 4841220990200, "event": "software", "phase": "startup", "case": "", "output_number": null, "torch": "2.6.0+cu124", "cuda": "12.4", "transformers": "4.48.1", "cpu_threads": 14, "host_ram": 68523835392}
+{"t": 4841274254700, "event": "baseline", "phase": "startup", "case": "", "output_number": null, "gpu": {"name": "NVIDIA GeForce RTX 3060 Ti", "driver": "610.88", "display_active": "Enabled", "total_MiB": 8192, "used_MiB": 2228, "raw": "NVIDIA GeForce RTX 3060 Ti, 610.88, Enabled, 8192, 2228"}, "available_ram": 43523350528, "summary": "NVIDIA GeForce RTX 3060 Ti, 610.88, Enabled, 8192, 2228"}
+{"t": 4841274457500, "event": "begin", "phase": "load", "case": "", "output_number": null}
+{"t": 4842500973800, "event": "step", "phase": "load", "case": "", "output_number": null, "summary": "BF16 weights mapped on CPU", "attention": "sdpa", "weight_bytes": 15231233024, "dtype": "torch.bfloat16"}
+{"t": 4856311400900, "event": "ready", "phase": "load", "case": "", "output_number": null, "summary": "Model on GPU, starting prompts", "peak_rss": 27015716864, "torch_allocated": 667136, "torch_peak": 667136}
+{"t": 4856311491700, "event": "begin", "phase": "prepare", "case": "forum1", "output_number": null}
+{"t": 4856312111900, "event": "begin", "phase": "prefill", "case": "forum1", "output_number": 1, "prompt": "Explain in two sentences why the sky is blue.", "text": "Explain in two sentences why the sky is blue.", "input_ids": [840, 20772, 304, 1378, 22870, 3170, 279, 12884, 374, 6303, 13], "cached": 0, "context": 11}
+{"t": 4856874455800, "event": "begin", "phase": "decode", "case": "forum1", "output_number": 2}
+{"t": 4856874537400, "event": "token", "phase": "decode", "case": "forum1", "output_number": 2, "index": 1, "token_id": 576, "completed": 4856874451200}
+{"t": 4857312913800, "event": "token", "phase": "decode", "case": "forum1", "output_number": 2, "index": 2, "token_id": 12884, "completed": 4857312911100}
+{"t": 4857752443400, "event": "token", "phase": "decode", "case": "forum1", "output_number": 3, "index": 3, "token_id": 7952, "completed": 4857752441900}
+{"t": 4858191246100, "event": "token", "phase": "decode", "case": "forum1", "output_number": 4, "index": 4, "token_id": 6303, "completed": 4858191244400}
+{"t": 4858637009400, "event": "token", "phase": "decode", "case": "forum1", "output_number": 5, "index": 5, "token_id": 1576, "completed": 4858637007900}
+{"t": 4859088761600, "event": "token", "phase": "decode", "case": "forum1", "output_number": 6, "index": 6, "token_id": 279, "completed": 4859088760200}
+{"t": 4859548050100, "event": "token", "phase": "decode", "case": "forum1", "output_number": 7, "index": 7, "token_id": 9237, "completed": 4859548048300}
+{"t": 4859987556800, "event": "token", "phase": "decode", "case": "forum1", "output_number": 8, "index": 8, "token_id": 594, "completed": 4859987555000}
+{"t": 4860435779600, "event": "token", "phase": "decode", "case": "forum1", "output_number": 9, "index": 9, "token_id": 16566, "completed": 4860435777800}
+{"t": 4860885791400, "event": "token", "phase": "decode", "case": "forum1", "output_number": 10, "index": 10, "token_id": 1136, "completed": 4860885789800}
+{"t": 4861326055000, "event": "token", "phase": "decode", "case": "forum1", "output_number": 11, "index": 11, "token_id": 10175, "completed": 4861326053500}
+{"t": 4861768461900, "event": "token", "phase": "decode", "case": "forum1", "output_number": 12, "index": 12, "token_id": 39020, "completed": 4861768460300}
+{"t": 4862211452400, "event": "token", "phase": "decode", "case": "forum1", "output_number": 13, "index": 13, "token_id": 304, "completed": 4862211451100}
+{"t": 4862650818600, "event": "token", "phase": "decode", "case": "forum1", "output_number": 14, "index": 14, "token_id": 678, "completed": 4862650817200}
+{"t": 4863090829800, "event": "token", "phase": "decode", "case": "forum1", "output_number": 15, "index": 15, "token_id": 17961, "completed": 4863090828200}
+{"t": 4863529246100, "event": "token", "phase": "decode", "case": "forum1", "output_number": 16, "index": 16, "token_id": 11, "completed": 4863529244500}
+{"t": 4863973053500, "event": "token", "phase": "decode", "case": "forum1", "output_number": 17, "index": 17, "token_id": 448, "completed": 4863973051300}
+{"t": 4864419917900, "event": "token", "phase": "decode", "case": "forum1", "output_number": 18, "index": 18, "token_id": 6303, "completed": 4864419916100}
+{"t": 4864865694300, "event": "token", "phase": "decode", "case": "forum1", "output_number": 19, "index": 19, "token_id": 3100, "completed": 4864865692300}
+{"t": 4865309345600, "event": "token", "phase": "decode", "case": "forum1", "output_number": 20, "index": 20, "token_id": 1660, "completed": 4865309343800}
+{"t": 4865755912900, "event": "token", "phase": "decode", "case": "forum1", "output_number": 21, "index": 21, "token_id": 36967, "completed": 4865755911100}
+{"t": 4866192786700, "event": "token", "phase": "decode", "case": "forum1", "output_number": 22, "index": 22, "token_id": 803, "completed": 4866192784800}
+{"t": 4866635193700, "event": "token", "phase": "decode", "case": "forum1", "output_number": 23, "index": 23, "token_id": 1091, "completed": 4866635192100}
+{"t": 4867079319600, "event": "token", "phase": "decode", "case": "forum1", "output_number": 24, "index": 24, "token_id": 1008, "completed": 4867079318100}
+{"t": 4867527541900, "event": "token", "phase": "decode", "case": "forum1", "output_number": 25, "index": 25, "token_id": 7987, "completed": 4867527539700}
+{"t": 4867970108100, "event": "token", "phase": "decode", "case": "forum1", "output_number": 26, "index": 26, "token_id": 13, "completed": 4867970106400}
+{"t": 4868410657500, "event": "token", "phase": "decode", "case": "forum1", "output_number": 27, "index": 27, "token_id": 1096, "completed": 4868410655900}
+{"t": 4868846200300, "event": "token", "phase": "decode", "case": "forum1", "output_number": 28, "index": 28, "token_id": 71816, "completed": 4868846198600}
+{"t": 4869281727600, "event": "token", "phase": "decode", "case": "forum1", "output_number": 29, "index": 29, "token_id": 2456, "completed": 4869281726000}
+{"t": 4869718493500, "event": "token", "phase": "decode", "case": "forum1", "output_number": 30, "index": 30, "token_id": 374, "completed": 4869718491100}
+{"t": 4870155807000, "event": "token", "phase": "decode", "case": "forum1", "output_number": 31, "index": 31, "token_id": 3881, "completed": 4870155805400}
+{"t": 4870592443700, "event": "token", "phase": "decode", "case": "forum1", "output_number": 32, "index": 32, "token_id": 438, "completed": 4870592442200}
+{"t": 4870592500400, "event": "begin", "phase": "record", "case": "forum1", "output_number": null}
+{"t": 4870593011400, "event": "answer", "phase": "record", "case": "forum1", "output_number": null, "ids": [576, 12884, 7952, 6303, 1576, 279, 9237, 594, 16566, 1136, 10175, 39020, 304, 678, 17961, 11, 448, 6303, 3100, 1660, 36967, 803, 1091, 1008, 7987, 13, 1096, 71816, 2456, 374, 3881, 438], "text": " The sky appears blue because the Earth's atmosphere scatters sunlight in all directions, with blue light being scattered more than other colors. This scattering effect is known as", "start": 4856312164200, "first": 4856874451200, "end": 4870592442200, "seconds": 14.280278, "context_after": 43, "peak_rss": 27015716864, "torch_peak": 13158912, "summary": "forum1: 11 in context, 32 out in 14.280 s, 2.241 tok/s"}
+{"t": 4870593050000, "event": "begin", "phase": "prepare", "case": "forum2", "output_number": null}
+{"t": 4870593475800, "event": "begin", "phase": "prefill", "case": "forum2", "output_number": 1, "prompt": "Write a haiku about a lighthouse in winter.", "text": "Write a haiku about a lighthouse in winter.", "input_ids": [7985, 264, 6386, 38242, 911, 264, 326, 57909, 304, 12406, 13], "cached": 0, "context": 11}
+{"t": 4871034050500, "event": "begin", "phase": "decode", "case": "forum2", "output_number": 2}
+{"t": 4871034110900, "event": "token", "phase": "decode", "case": "forum2", "output_number": 2, "index": 1, "token_id": 18901, "completed": 4871034046500}
+{"t": 4871471882300, "event": "token", "phase": "decode", "case": "forum2", "output_number": 2, "index": 2, "token_id": 88, "completed": 4871471880600}
+{"t": 4871909315900, "event": "token", "phase": "decode", "case": "forum2", "output_number": 3, "index": 3, "token_id": 326, "completed": 4871909314300}
+{"t": 4872349206500, "event": "token", "phase": "decode", "case": "forum2", "output_number": 4, "index": 4, "token_id": 57909, "completed": 4872349204800}
+{"t": 4872798231900, "event": "token", "phase": "decode", "case": "forum2", "output_number": 5, "index": 5, "token_id": 13352, "completed": 4872798229800}
+{"t": 4873236967900, "event": "token", "phase": "decode", "case": "forum2", "output_number": 6, "index": 6, "token_id": 345, "completed": 4873236966300}
+{"t": 4873673807200, "event": "token", "phase": "decode", "case": "forum2", "output_number": 7, "index": 7, "token_id": 16686, "completed": 4873673805900}
+{"t": 4874111799400, "event": "token", "phase": "decode", "case": "forum2", "output_number": 8, "index": 8, "token_id": 287, "completed": 4874111798000}
+{"t": 4874552276400, "event": "token", "phase": "decode", "case": "forum2", "output_number": 9, "index": 9, "token_id": 17727, "completed": 4874552274200}
+{"t": 4874993634900, "event": "token", "phase": "decode", "case": "forum2", "output_number": 10, "index": 10, "token_id": 1526, "completed": 4874993633400}
+{"t": 4875434056700, "event": "token", "phase": "decode", "case": "forum2", "output_number": 11, "index": 11, "token_id": 65904, "completed": 4875434055000}
+{"t": 4875876645400, "event": "token", "phase": "decode", "case": "forum2", "output_number": 12, "index": 12, "token_id": 51740, "completed": 4875876643600}
+{"t": 4876313045300, "event": "token", "phase": "decode", "case": "forum2", "output_number": 13, "index": 13, "token_id": 345, "completed": 4876313043900}
+{"t": 4876749801500, "event": "token", "phase": "decode", "case": "forum2", "output_number": 14, "index": 14, "token_id": 66188, "completed": 4876749800200}
+{"t": 4877188013900, "event": "token", "phase": "decode", "case": "forum2", "output_number": 15, "index": 15, "token_id": 594, "completed": 4877188012000}
+{"t": 4877625968500, "event": "token", "phase": "decode", "case": "forum2", "output_number": 16, "index": 16, "token_id": 3100, "completed": 4877625967100}
+{"t": 4878070802800, "event": "token", "phase": "decode", "case": "forum2", "output_number": 17, "index": 17, "token_id": 11, "completed": 4878070801100}
+{"t": 4878510358100, "event": "token", "phase": "decode", "case": "forum2", "output_number": 18, "index": 18, "token_id": 264, "completed": 4878510356500}
+{"t": 4878950781000, "event": "token", "phase": "decode", "case": "forum2", "output_number": 19, "index": 19, "token_id": 51302, "completed": 4878950779600}
+{"t": 4879394944800, "event": "token", "phase": "decode", "case": "forum2", "output_number": 20, "index": 20, "token_id": 13, "completed": 4879394943300}
+{"t": 4879833749200, "event": "token", "phase": "decode", "case": "forum2", "output_number": 21, "index": 21, "token_id": 151643, "completed": 4879833747500}
+{"t": 4880271813300, "event": "token", "phase": "decode", "case": "forum2", "output_number": 22, "index": 22, "token_id": 33975, "completed": 4880271811900}
+{"t": 4880713054700, "event": "token", "phase": "decode", "case": "forum2", "output_number": 23, "index": 23, "token_id": 25, "completed": 4880713053100}
+{"t": 4881155030500, "event": "token", "phase": "decode", "case": "forum2", "output_number": 24, "index": 24, "token_id": 2980, "completed": 4881155028900}
+{"t": 4881600107800, "event": "token", "phase": "decode", "case": "forum2", "output_number": 25, "index": 25, "token_id": 498, "completed": 4881600106100}
+{"t": 4882042201700, "event": "token", "phase": "decode", "case": "forum2", "output_number": 26, "index": 26, "token_id": 912, "completed": 4882042200200}
+{"t": 4882484585800, "event": "token", "phase": "decode", "case": "forum2", "output_number": 27, "index": 27, "token_id": 1045, "completed": 4882484584400}
+{"t": 4882924015300, "event": "token", "phase": "decode", "case": "forum2", "output_number": 28, "index": 28, "token_id": 803, "completed": 4882924013800}
+{"t": 4883370941000, "event": "token", "phase": "decode", "case": "forum2", "output_number": 29, "index": 29, "token_id": 3565, "completed": 4883370939300}
+{"t": 4883819394900, "event": "token", "phase": "decode", "case": "forum2", "output_number": 30, "index": 30, "token_id": 911, "completed": 4883819392900}
+{"t": 4884257344600, "event": "token", "phase": "decode", "case": "forum2", "output_number": 31, "index": 31, "token_id": 279, "completed": 4884257343200}
+{"t": 4884695036600, "event": "token", "phase": "decode", "case": "forum2", "output_number": 32, "index": 32, "token_id": 326, "completed": 4884695035300}
+{"t": 4884695079000, "event": "begin", "phase": "record", "case": "forum2", "output_number": null}
+{"t": 4884695382500, "event": "answer", "phase": "record", "case": "forum2", "output_number": null, "ids": [18901, 88, 326, 57909, 13352, 345, 16686, 287, 17727, 1526, 65904, 51740, 345, 66188, 594, 3100, 11, 264, 51302, 13, 151643, 33975, 25, 2980, 498, 912, 1045, 803, 3565, 911, 279, 326], "text": " Snowy lighthouse stands,\nGuiding ships through icy seas,\nWinter's light, a beacon.<|endoftext|>Human: Can you add some more details about the l", "start": 4870593532600, "first": 4871034046500, "end": 4884695035300, "seconds": 14.1015027, "context_after": 43, "peak_rss": 27015716864, "torch_peak": 13158912, "summary": "forum2: 11 in context, 32 out in 14.102 s, 2.269 tok/s"}
+{"t": 4884695413500, "event": "begin", "phase": "prepare", "case": "forum3", "output_number": null}
+{"t": 4884695757500, "event": "begin", "phase": "prefill", "case": "forum3", "output_number": 1, "prompt": "List three differences between a river and a road.", "text": "List three differences between a river and a road.", "input_ids": [852, 2326, 11799, 1948, 264, 14796, 323, 264, 5636, 13], "cached": 0, "context": 10}
+{"t": 4885134370700, "event": "begin", "phase": "decode", "case": "forum3", "output_number": 2}
+{"t": 4885134428500, "event": "token", "phase": "decode", "case": "forum3", "output_number": 2, "index": 1, "token_id": 220, "completed": 4885134366500}
+{"t": 4885572291600, "event": "token", "phase": "decode", "case": "forum3", "output_number": 2, "index": 2, "token_id": 16, "completed": 4885572290100}
+{"t": 4886016478900, "event": "token", "phase": "decode", "case": "forum3", "output_number": 3, "index": 3, "token_id": 13, "completed": 4886016477000}
+{"t": 4886457813100, "event": "token", "phase": "decode", "case": "forum3", "output_number": 4, "index": 4, "token_id": 362, "completed": 4886457811100}
+{"t": 4886896469200, "event": "token", "phase": "decode", "case": "forum3", "output_number": 5, "index": 5, "token_id": 14796, "completed": 4886896467700}
+{"t": 4887336867100, "event": "token", "phase": "decode", "case": "forum3", "output_number": 6, "index": 6, "token_id": 374, "completed": 4887336865300}
+{"t": 4887783557000, "event": "token", "phase": "decode", "case": "forum3", "output_number": 7, "index": 7, "token_id": 264, "completed": 4887783555600}
+{"t": 4888222157300, "event": "token", "phase": "decode", "case": "forum3", "output_number": 8, "index": 8, "token_id": 5810, "completed": 4888222155800}
+{"t": 4888663513300, "event": "token", "phase": "decode", "case": "forum3", "output_number": 9, "index": 9, "token_id": 3015, "completed": 4888663511400}
+{"t": 4889114618800, "event": "token", "phase": "decode", "case": "forum3", "output_number": 10, "index": 10, "token_id": 11856, "completed": 4889114617000}
+{"t": 4889558714100, "event": "token", "phase": "decode", "case": "forum3", "output_number": 11, "index": 11, "token_id": 11, "completed": 4889558712300}
+{"t": 4890001207700, "event": "token", "phase": "decode", "case": "forum3", "output_number": 12, "index": 12, "token_id": 1393, "completed": 4890001206100}
+{"t": 4890445911600, "event": "token", "phase": "decode", "case": "forum3", "output_number": 13, "index": 13, "token_id": 264, "completed": 4890445910000}
+{"t": 4890885466300, "event": "token", "phase": "decode", "case": "forum3", "output_number": 14, "index": 14, "token_id": 5636, "completed": 4890885464500}
+{"t": 4891328493600, "event": "token", "phase": "decode", "case": "forum3", "output_number": 15, "index": 15, "token_id": 374, "completed": 4891328492000}
+{"t": 4891775445200, "event": "token", "phase": "decode", "case": "forum3", "output_number": 16, "index": 16, "token_id": 264, "completed": 4891775443400}
+{"t": 4892217841900, "event": "token", "phase": "decode", "case": "forum3", "output_number": 17, "index": 17, "token_id": 883, "completed": 4892217839900}
+{"t": 4892655213300, "event": "token", "phase": "decode", "case": "forum3", "output_number": 18, "index": 18, "token_id": 26877, "completed": 4892655211500}
+{"t": 4893097186300, "event": "token", "phase": "decode", "case": "forum3", "output_number": 19, "index": 19, "token_id": 17903, "completed": 4893097184800}
+{"t": 4893536375200, "event": "token", "phase": "decode", "case": "forum3", "output_number": 20, "index": 20, "token_id": 13737, "completed": 4893536373400}
+{"t": 4893976740200, "event": "token", "phase": "decode", "case": "forum3", "output_number": 21, "index": 21, "token_id": 624, "completed": 4893976738800}
+{"t": 4894422773800, "event": "token", "phase": "decode", "case": "forum3", "output_number": 22, "index": 22, "token_id": 17, "completed": 4894422772400}
+{"t": 4894862006900, "event": "token", "phase": "decode", "case": "forum3", "output_number": 23, "index": 23, "token_id": 13, "completed": 4894862005200}
+{"t": 4895305599600, "event": "token", "phase": "decode", "case": "forum3", "output_number": 24, "index": 24, "token_id": 35639, "completed": 4895305596800}
+{"t": 4895752849400, "event": "token", "phase": "decode", "case": "forum3", "output_number": 25, "index": 25, "token_id": 6396, "completed": 4895752846100}
+{"t": 4896205740200, "event": "token", "phase": "decode", "case": "forum3", "output_number": 26, "index": 26, "token_id": 1526, "completed": 4896205737900}
+{"t": 4896658290100, "event": "token", "phase": "decode", "case": "forum3", "output_number": 27, "index": 27, "token_id": 85397, "completed": 4896658288600}
+{"t": 4897110411100, "event": "token", "phase": "decode", "case": "forum3", "output_number": 28, "index": 28, "token_id": 323, "completed": 4897110408800}
+{"t": 4897561278100, "event": "token", "phase": "decode", "case": "forum3", "output_number": 29, "index": 29, "token_id": 525, "completed": 4897561276400}
+{"t": 4898006063000, "event": "token", "phase": "decode", "case": "forum3", "output_number": 30, "index": 30, "token_id": 3832, "completed": 4898006061400}
+{"t": 4898449824000, "event": "token", "phase": "decode", "case": "forum3", "output_number": 31, "index": 31, "token_id": 311, "completed": 4898449822600}
+{"t": 4898894080300, "event": "token", "phase": "decode", "case": "forum3", "output_number": 32, "index": 32, "token_id": 279, "completed": 4898894078500}
+{"t": 4898894132800, "event": "begin", "phase": "record", "case": "forum3", "output_number": null}
+{"t": 4898894415300, "event": "answer", "phase": "record", "case": "forum3", "output_number": null, "ids": [220, 16, 13, 362, 14796, 374, 264, 5810, 3015, 11856, 11, 1393, 264, 5636, 374, 264, 883, 26877, 17903, 13737, 624, 17, 13, 35639, 6396, 1526, 85397, 323, 525, 3832, 311, 279], "text": " 1. A river is a natural watercourse, while a road is a man-made transportation infrastructure.\n2. Rivers flow through valleys and are subject to the", "start": 4884695789600, "first": 4885134366500, "end": 4898894078500, "seconds": 14.1982889, "context_after": 42, "peak_rss": 27015716864, "torch_peak": 13158912, "summary": "forum3: 10 in context, 32 out in 14.198 s, 2.254 tok/s"}
+{"t": 4898894499000, "event": "begin", "phase": "prepare", "case": "turn1", "output_number": null}
+{"t": 4898894922600, "event": "begin", "phase": "prefill", "case": "turn1", "output_number": 1, "prompt": "Why does the sky usually look blue during the day?", "text": "Question: Why does the sky usually look blue during the day?\nAnswer:", "input_ids": [14582, 25, 8429, 1558, 279, 12884, 5990, 1401, 6303, 2337, 279, 1899, 5267, 16141, 25], "cached": 0, "context": 15}
+{"t": 4899337669000, "event": "begin", "phase": "decode", "case": "turn1", "output_number": 2}
+{"t": 4899337736000, "event": "token", "phase": "decode", "case": "turn1", "output_number": 2, "index": 1, "token_id": 576, "completed": 4899337664600}
+{"t": 4899788667000, "event": "token", "phase": "decode", "case": "turn1", "output_number": 2, "index": 2, "token_id": 12884, "completed": 4899788665500}
+{"t": 4900240646300, "event": "token", "phase": "decode", "case": "turn1", "output_number": 3, "index": 3, "token_id": 5868, "completed": 4900240644600}
+{"t": 4900680332600, "event": "token", "phase": "decode", "case": "turn1", "output_number": 4, "index": 4, "token_id": 6303, "completed": 4900680330800}
+{"t": 4901125767500, "event": "token", "phase": "decode", "case": "turn1", "output_number": 5, "index": 5, "token_id": 2337, "completed": 4901125765600}
+{"t": 4901565408500, "event": "token", "phase": "decode", "case": "turn1", "output_number": 6, "index": 6, "token_id": 279, "completed": 4901565407000}
+{"t": 4902005787500, "event": "token", "phase": "decode", "case": "turn1", "output_number": 7, "index": 7, "token_id": 1899, "completed": 4902005785600}
+{"t": 4902447977500, "event": "token", "phase": "decode", "case": "turn1", "output_number": 8, "index": 8, "token_id": 1576, "completed": 4902447976300}
+{"t": 4902886708700, "event": "token", "phase": "decode", "case": "turn1", "output_number": 9, "index": 9, "token_id": 315, "completed": 4902886706600}
+{"t": 4903326789000, "event": "token", "phase": "decode", "case": "turn1", "output_number": 10, "index": 10, "token_id": 279, "completed": 4903326787400}
+{"t": 4903767725000, "event": "token", "phase": "decode", "case": "turn1", "output_number": 11, "index": 11, "token_id": 1616, "completed": 4903767723400}
+{"t": 4904207565700, "event": "token", "phase": "decode", "case": "turn1", "output_number": 12, "index": 12, "token_id": 39020, "completed": 4904207564200}
+{"t": 4904647763200, "event": "token", "phase": "decode", "case": "turn1", "output_number": 13, "index": 13, "token_id": 83161, "completed": 4904647761500}
+{"t": 4905096301000, "event": "token", "phase": "decode", "case": "turn1", "output_number": 14, "index": 14, "token_id": 448, "completed": 4905096299200}
+{"t": 4905543156200, "event": "token", "phase": "decode", "case": "turn1", "output_number": 15, "index": 15, "token_id": 279, "completed": 4905543154900}
+{"t": 4905980119300, "event": "token", "phase": "decode", "case": "turn1", "output_number": 16, "index": 16, "token_id": 9237, "completed": 4905980117600}
+{"t": 4906421832900, "event": "token", "phase": "decode", "case": "turn1", "output_number": 17, "index": 17, "token_id": 594, "completed": 4906421831200}
+{"t": 4906860232300, "event": "token", "phase": "decode", "case": "turn1", "output_number": 18, "index": 18, "token_id": 16566, "completed": 4906860230900}
+{"t": 4907297562900, "event": "token", "phase": "decode", "case": "turn1", "output_number": 19, "index": 19, "token_id": 624, "completed": 4907297561400}
+{"t": 4907739033100, "event": "token", "phase": "decode", "case": "turn1", "output_number": 20, "index": 20, "token_id": 362, "completed": 4907739031400}
+{"t": 4908180145800, "event": "token", "phase": "decode", "case": "turn1", "output_number": 21, "index": 21, "token_id": 3175, "completed": 4908180144200}
+{"t": 4908620237500, "event": "token", "phase": "decode", "case": "turn1", "output_number": 22, "index": 22, "token_id": 20458, "completed": 4908620236000}
+{"t": 4909055804600, "event": "token", "phase": "decode", "case": "turn1", "output_number": 23, "index": 23, "token_id": 3491, "completed": 4909055802800}
+{"t": 4909495112500, "event": "token", "phase": "decode", "case": "turn1", "output_number": 24, "index": 24, "token_id": 25, "completed": 4909495111100}
+{"t": 4909936235300, "event": "token", "phase": "decode", "case": "turn1", "output_number": 25, "index": 25, "token_id": 2160, "completed": 4909936233100}
+{"t": 4910380663600, "event": "token", "phase": "decode", "case": "turn1", "output_number": 26, "index": 26, "token_id": 279, "completed": 4910380662000}
+{"t": 4910824286200, "event": "token", "phase": "decode", "case": "turn1", "output_number": 27, "index": 27, "token_id": 3405, "completed": 4910824284600}
+{"t": 4911264445300, "event": "token", "phase": "decode", "case": "turn1", "output_number": 28, "index": 28, "token_id": 18577, "completed": 4911264443400}
+{"t": 4911704195700, "event": "token", "phase": "decode", "case": "turn1", "output_number": 29, "index": 29, "token_id": 304, "completed": 4911704193900}
+{"t": 4912146861700, "event": "token", "phase": "decode", "case": "turn1", "output_number": 30, "index": 30, "token_id": 264, "completed": 4912146860000}
+{"t": 4912588939500, "event": "token", "phase": "decode", "case": "turn1", "output_number": 31, "index": 31, "token_id": 57731, "completed": 4912588937900}
+{"t": 4913028967600, "event": "token", "phase": "decode", "case": "turn1", "output_number": 32, "index": 32, "token_id": 11153, "completed": 4913028966100}
+{"t": 4913029028700, "event": "begin", "phase": "record", "case": "turn1", "output_number": null}
+{"t": 4913029310700, "event": "answer", "phase": "record", "case": "turn1", "output_number": null, "ids": [576, 12884, 5868, 6303, 2337, 279, 1899, 1576, 315, 279, 1616, 39020, 83161, 448, 279, 9237, 594, 16566, 624, 362, 3175, 20458, 3491, 25, 2160, 279, 3405, 18577, 304, 264, 57731, 11153], "text": " The sky looks blue during the day because of the way sunlight interacts with the Earth's atmosphere.\n A single-select problem: Is the question answered in a satisfactory fashion", "start": 4898894955000, "first": 4899337664600, "end": 4913028966100, "seconds": 14.1340111, "context_after": 47, "peak_rss": 27015716864, "torch_peak": 14602752, "summary": "turn1: 15 in context, 32 out in 14.134 s, 2.264 tok/s"}
+{"t": 4913029340300, "event": "begin", "phase": "prepare", "case": "turn2", "output_number": null}
+{"t": 4913029653800, "event": "begin", "phase": "prefill", "case": "turn2", "output_number": 1, "prompt": "How does that same effect change the colors of a sunset?", "text": "\n\nQuestion: How does that same effect change the colors of a sunset?\nAnswer:", "input_ids": [11153, 271, 14582, 25, 2585, 1558, 429, 1852, 2456, 2297, 279, 7987, 315, 264, 42984, 5267, 16141, 25], "cached": 46, "context": 64}
+{"t": 4913481071200, "event": "begin", "phase": "decode", "case": "turn2", "output_number": 2}
+{"t": 4913481125800, "event": "token", "phase": "decode", "case": "turn2", "output_number": 2, "index": 1, "token_id": 576, "completed": 4913481067500}
+{"t": 4913917383900, "event": "token", "phase": "decode", "case": "turn2", "output_number": 2, "index": 2, "token_id": 1852, "completed": 4913917382400}
+{"t": 4914355558400, "event": "token", "phase": "decode", "case": "turn2", "output_number": 3, "index": 3, "token_id": 2456, "completed": 4914355556600}
+{"t": 4914798856700, "event": "token", "phase": "decode", "case": "turn2", "output_number": 4, "index": 4, "token_id": 429, "completed": 4914798855100}
+{"t": 4915241688400, "event": "token", "phase": "decode", "case": "turn2", "output_number": 5, "index": 5, "token_id": 3643, "completed": 4915241686600}
+{"t": 4915684322100, "event": "token", "phase": "decode", "case": "turn2", "output_number": 6, "index": 6, "token_id": 279, "completed": 4915684320000}
+{"t": 4916126971000, "event": "token", "phase": "decode", "case": "turn2", "output_number": 7, "index": 7, "token_id": 12884, "completed": 4916126969400}
+{"t": 4916570868200, "event": "token", "phase": "decode", "case": "turn2", "output_number": 8, "index": 8, "token_id": 1401, "completed": 4916570866800}
+{"t": 4917010030700, "event": "token", "phase": "decode", "case": "turn2", "output_number": 9, "index": 9, "token_id": 6303, "completed": 4917010028800}
+{"t": 4917455257300, "event": "token", "phase": "decode", "case": "turn2", "output_number": 10, "index": 10, "token_id": 2337, "completed": 4917455255300}
+{"t": 4917894073800, "event": "token", "phase": "decode", "case": "turn2", "output_number": 11, "index": 11, "token_id": 279, "completed": 4917894072300}
+{"t": 4918336066900, "event": "token", "phase": "decode", "case": "turn2", "output_number": 12, "index": 12, "token_id": 1899, "completed": 4918336065200}
+{"t": 4918776190800, "event": "token", "phase": "decode", "case": "turn2", "output_number": 13, "index": 13, "token_id": 1083, "completed": 4918776189300}
+{"t": 4919212889300, "event": "token", "phase": "decode", "case": "turn2", "output_number": 14, "index": 14, "token_id": 11137, "completed": 4919212887700}
+{"t": 4919649440300, "event": "token", "phase": "decode", "case": "turn2", "output_number": 15, "index": 15, "token_id": 279, "completed": 4919649438900}
+{"t": 4920095929300, "event": "token", "phase": "decode", "case": "turn2", "output_number": 16, "index": 16, "token_id": 7987, "completed": 4920095927700}
+{"t": 4920544848700, "event": "token", "phase": "decode", "case": "turn2", "output_number": 17, "index": 17, "token_id": 315, "completed": 4920544846900}
+{"t": 4920987178600, "event": "token", "phase": "decode", "case": "turn2", "output_number": 18, "index": 18, "token_id": 264, "completed": 4920987177000}
+{"t": 4921430161500, "event": "token", "phase": "decode", "case": "turn2", "output_number": 19, "index": 19, "token_id": 42984, "completed": 4921430159900}
+{"t": 4921870407800, "event": "token", "phase": "decode", "case": "turn2", "output_number": 20, "index": 20, "token_id": 311, "completed": 4921870406500}
+{"t": 4922309976000, "event": "token", "phase": "decode", "case": "turn2", "output_number": 21, "index": 21, "token_id": 2297, "completed": 4922309974200}
+{"t": 4922748175900, "event": "token", "phase": "decode", "case": "turn2", "output_number": 22, "index": 22, "token_id": 624, "completed": 4922748174400}
+{"t": 4923185084200, "event": "token", "phase": "decode", "case": "turn2", "output_number": 23, "index": 23, "token_id": 362, "completed": 4923185082500}
+{"t": 4923622684700, "event": "token", "phase": "decode", "case": "turn2", "output_number": 24, "index": 24, "token_id": 3175, "completed": 4923622683000}
+{"t": 4924060204600, "event": "token", "phase": "decode", "case": "turn2", "output_number": 25, "index": 25, "token_id": 20458, "completed": 4924060202600}
+{"t": 4924502005400, "event": "token", "phase": "decode", "case": "turn2", "output_number": 26, "index": 26, "token_id": 3491, "completed": 4924502003500}
+{"t": 4924938636100, "event": "token", "phase": "decode", "case": "turn2", "output_number": 27, "index": 27, "token_id": 25, "completed": 4924938634200}
+{"t": 4925377599100, "event": "token", "phase": "decode", "case": "turn2", "output_number": 28, "index": 28, "token_id": 2160, "completed": 4925377597500}
+{"t": 4925822688200, "event": "token", "phase": "decode", "case": "turn2", "output_number": 29, "index": 29, "token_id": 279, "completed": 4925822686500}
+{"t": 4926263401200, "event": "token", "phase": "decode", "case": "turn2", "output_number": 30, "index": 30, "token_id": 3405, "completed": 4926263399800}
+{"t": 4926711933900, "event": "token", "phase": "decode", "case": "turn2", "output_number": 31, "index": 31, "token_id": 18577, "completed": 4926711932300}
+{"t": 4927148229900, "event": "token", "phase": "decode", "case": "turn2", "output_number": 32, "index": 32, "token_id": 304, "completed": 4927148228400}
+{"t": 4927148278900, "event": "begin", "phase": "record", "case": "turn2", "output_number": null}
+{"t": 4927148551700, "event": "answer", "phase": "record", "case": "turn2", "output_number": null, "ids": [576, 1852, 2456, 429, 3643, 279, 12884, 1401, 6303, 2337, 279, 1899, 1083, 11137, 279, 7987, 315, 264, 42984, 311, 2297, 624, 362, 3175, 20458, 3491, 25, 2160, 279, 3405, 18577, 304], "text": " The same effect that makes the sky look blue during the day also causes the colors of a sunset to change.\n A single-select problem: Is the question answered in", "start": 4913029682600, "first": 4913481067500, "end": 4927148228400, "seconds": 14.1185458, "context_after": 96, "peak_rss": 27015716864, "torch_peak": 16034304, "summary": "turn2: 64 in context, 32 out in 14.119 s, 2.267 tok/s"}
+{"t": 4927148622300, "event": "begin", "phase": "prepare", "case": "turn3", "output_number": null}
+{"t": 4927148921100, "event": "begin", "phase": "prefill", "case": "turn3", "output_number": 1, "prompt": "What changes if the air contains smoke from a forest fire?", "text": "\n\nQuestion: What changes if the air contains smoke from a forest fire?\nAnswer:", "input_ids": [304, 271, 14582, 25, 3555, 4344, 421, 279, 3720, 5610, 16205, 504, 264, 13638, 3940, 5267, 16141, 25], "cached": 95, "context": 113}
+{"t": 4927596895700, "event": "begin", "phase": "decode", "case": "turn3", "output_number": 2}
+{"t": 4927596952700, "event": "token", "phase": "decode", "case": "turn3", "output_number": 2, "index": 1, "token_id": 1416, "completed": 4927596891300}
+{"t": 4928036439100, "event": "token", "phase": "decode", "case": "turn3", "output_number": 2, "index": 2, "token_id": 279, "completed": 4928036437000}
+{"t": 4928478286500, "event": "token", "phase": "decode", "case": "turn3", "output_number": 3, "index": 3, "token_id": 3720, "completed": 4928478284900}
+{"t": 4928916939000, "event": "token", "phase": "decode", "case": "turn3", "output_number": 4, "index": 4, "token_id": 5610, "completed": 4928916937300}
+{"t": 4929354872900, "event": "token", "phase": "decode", "case": "turn3", "output_number": 5, "index": 5, "token_id": 16205, "completed": 4929354871400}
+{"t": 4929795089000, "event": "token", "phase": "decode", "case": "turn3", "output_number": 6, "index": 6, "token_id": 504, "completed": 4929795087500}
+{"t": 4930233914100, "event": "token", "phase": "decode", "case": "turn3", "output_number": 7, "index": 7, "token_id": 264, "completed": 4930233912600}
+{"t": 4930671608100, "event": "token", "phase": "decode", "case": "turn3", "output_number": 8, "index": 8, "token_id": 13638, "completed": 4930671606700}
+{"t": 4931110735100, "event": "token", "phase": "decode", "case": "turn3", "output_number": 9, "index": 9, "token_id": 3940, "completed": 4931110733300}
+{"t": 4931553322400, "event": "token", "phase": "decode", "case": "turn3", "output_number": 10, "index": 10, "token_id": 11, "completed": 4931553320800}
+{"t": 4932010479600, "event": "token", "phase": "decode", "case": "turn3", "output_number": 11, "index": 11, "token_id": 279, "completed": 4932010477700}
+{"t": 4932454300000, "event": "token", "phase": "decode", "case": "turn3", "output_number": 12, "index": 12, "token_id": 7987, "completed": 4932454298300}
+{"t": 4932896159100, "event": "token", "phase": "decode", "case": "turn3", "output_number": 13, "index": 13, "token_id": 315, "completed": 4932896158000}
+{"t": 4933337360500, "event": "token", "phase": "decode", "case": "turn3", "output_number": 14, "index": 14, "token_id": 279, "completed": 4933337358800}
+{"t": 4933779431700, "event": "token", "phase": "decode", "case": "turn3", "output_number": 15, "index": 15, "token_id": 42984, "completed": 4933779430100}
+{"t": 4934216666700, "event": "token", "phase": "decode", "case": "turn3", "output_number": 16, "index": 16, "token_id": 646, "completed": 4934216665200}
+{"t": 4934660417200, "event": "token", "phase": "decode", "case": "turn3", "output_number": 17, "index": 17, "token_id": 2297, "completed": 4934660415500}
+{"t": 4935103254200, "event": "token", "phase": "decode", "case": "turn3", "output_number": 18, "index": 18, "token_id": 624, "completed": 4935103252500}
+{"t": 4935540158800, "event": "token", "phase": "decode", "case": "turn3", "output_number": 19, "index": 19, "token_id": 362, "completed": 4935540157300}
+{"t": 4935978034700, "event": "token", "phase": "decode", "case": "turn3", "output_number": 20, "index": 20, "token_id": 3175, "completed": 4935978032800}
+{"t": 4936418606900, "event": "token", "phase": "decode", "case": "turn3", "output_number": 21, "index": 21, "token_id": 20458, "completed": 4936418604800}
+{"t": 4936865684700, "event": "token", "phase": "decode", "case": "turn3", "output_number": 22, "index": 22, "token_id": 3491, "completed": 4936865683000}
+{"t": 4937312290500, "event": "token", "phase": "decode", "case": "turn3", "output_number": 23, "index": 23, "token_id": 25, "completed": 4937312288800}
+{"t": 4937760228600, "event": "token", "phase": "decode", "case": "turn3", "output_number": 24, "index": 24, "token_id": 2160, "completed": 4937760226900}
+{"t": 4938203490000, "event": "token", "phase": "decode", "case": "turn3", "output_number": 25, "index": 25, "token_id": 279, "completed": 4938203487900}
+{"t": 4938640049100, "event": "token", "phase": "decode", "case": "turn3", "output_number": 26, "index": 26, "token_id": 3405, "completed": 4938640047700}
+{"t": 4939076226400, "event": "token", "phase": "decode", "case": "turn3", "output_number": 27, "index": 27, "token_id": 18577, "completed": 4939076225100}
+{"t": 4939512725100, "event": "token", "phase": "decode", "case": "turn3", "output_number": 28, "index": 28, "token_id": 304, "completed": 4939512723600}
+{"t": 4939950687100, "event": "token", "phase": "decode", "case": "turn3", "output_number": 29, "index": 29, "token_id": 271, "completed": 4939950685500}
+{"t": 4940393821200, "event": "token", "phase": "decode", "case": "turn3", "output_number": 30, "index": 30, "token_id": 14582, "completed": 4940393819500}
+{"t": 4940834535800, "event": "token", "phase": "decode", "case": "turn3", "output_number": 31, "index": 31, "token_id": 25, "completed": 4940834533800}
+{"t": 4941271401800, "event": "token", "phase": "decode", "case": "turn3", "output_number": 32, "index": 32, "token_id": 3555, "completed": 4941271400400}
+{"t": 4941271455000, "event": "begin", "phase": "record", "case": "turn3", "output_number": null}
+{"t": 4941271725400, "event": "answer", "phase": "record", "case": "turn3", "output_number": null, "ids": [1416, 279, 3720, 5610, 16205, 504, 264, 13638, 3940, 11, 279, 7987, 315, 279, 42984, 646, 2297, 624, 362, 3175, 20458, 3491, 25, 2160, 279, 3405, 18577, 304, 271, 14582, 25, 3555], "text": " If the air contains smoke from a forest fire, the colors of the sunset can change.\n A single-select problem: Is the question answered in\n\nQuestion: What", "start": 4927148950700, "first": 4927596891300, "end": 4941271400400, "seconds": 14.1224497, "context_after": 145, "peak_rss": 27015716864, "torch_peak": 19546624, "summary": "turn3: 113 in context, 32 out in 14.122 s, 2.266 tok/s"}
+{"t": 4941271759200, "event": "begin", "phase": "prepare", "case": "turn4", "output_number": null}
+{"t": 4941272115200, "event": "begin", "phase": "prefill", "case": "turn4", "output_number": 1, "prompt": "How would that smoke affect a lighthouse seen across the bay?", "text": "\n\nQuestion: How would that smoke affect a lighthouse seen across the bay?\nAnswer:", "input_ids": [3555, 271, 14582, 25, 2585, 1035, 429, 16205, 7802, 264, 326, 57909, 3884, 3941, 279, 22708, 5267, 16141, 25], "cached": 144, "context": 163}
+{"t": 4941719785400, "event": "begin", "phase": "decode", "case": "turn4", "output_number": 2}
+{"t": 4941719841300, "event": "token", "phase": "decode", "case": "turn4", "output_number": 2, "index": 1, "token_id": 576, "completed": 4941719781300}
+{"t": 4942162118500, "event": "token", "phase": "decode", "case": "turn4", "output_number": 2, "index": 2, "token_id": 16205, "completed": 4942162116700}
+{"t": 4942609435400, "event": "token", "phase": "decode", "case": "turn4", "output_number": 3, "index": 3, "token_id": 504, "completed": 4942609434100}
+{"t": 4943050694200, "event": "token", "phase": "decode", "case": "turn4", "output_number": 4, "index": 4, "token_id": 264, "completed": 4943050692700}
+{"t": 4943494111400, "event": "token", "phase": "decode", "case": "turn4", "output_number": 5, "index": 5, "token_id": 13638, "completed": 4943494109700}
+{"t": 4943936490100, "event": "token", "phase": "decode", "case": "turn4", "output_number": 6, "index": 6, "token_id": 3940, "completed": 4943936488500}
+{"t": 4944374138700, "event": "token", "phase": "decode", "case": "turn4", "output_number": 7, "index": 7, "token_id": 646, "completed": 4944374137200}
+{"t": 4944813968700, "event": "token", "phase": "decode", "case": "turn4", "output_number": 8, "index": 8, "token_id": 1281, "completed": 4944813967200}
+{"t": 4945249816400, "event": "token", "phase": "decode", "case": "turn4", "output_number": 9, "index": 9, "token_id": 432, "completed": 4945249814900}
+{"t": 4945686348500, "event": "token", "phase": "decode", "case": "turn4", "output_number": 10, "index": 10, "token_id": 5000, "completed": 4945686346800}
+{"t": 4946127800200, "event": "token", "phase": "decode", "case": "turn4", "output_number": 11, "index": 11, "token_id": 311, "completed": 4946127798300}
+{"t": 4946570361300, "event": "token", "phase": "decode", "case": "turn4", "output_number": 12, "index": 12, "token_id": 1490, "completed": 4946570359600}
+{"t": 4947017253000, "event": "token", "phase": "decode", "case": "turn4", "output_number": 13, "index": 13, "token_id": 264, "completed": 4947017251400}
+{"t": 4947458752200, "event": "token", "phase": "decode", "case": "turn4", "output_number": 14, "index": 14, "token_id": 326, "completed": 4947458750700}
+{"t": 4947908064600, "event": "token", "phase": "decode", "case": "turn4", "output_number": 15, "index": 15, "token_id": 57909, "completed": 4947908062900}
+{"t": 4948349965800, "event": "token", "phase": "decode", "case": "turn4", "output_number": 16, "index": 16, "token_id": 3941, "completed": 4948349964400}
+{"t": 4948790423100, "event": "token", "phase": "decode", "case": "turn4", "output_number": 17, "index": 17, "token_id": 279, "completed": 4948790421200}
+{"t": 4949228991100, "event": "token", "phase": "decode", "case": "turn4", "output_number": 18, "index": 18, "token_id": 22708, "completed": 4949228989500}
+{"t": 4949664433000, "event": "token", "phase": "decode", "case": "turn4", "output_number": 19, "index": 19, "token_id": 624, "completed": 4949664431400}
+{"t": 4950108466800, "event": "token", "phase": "decode", "case": "turn4", "output_number": 20, "index": 20, "token_id": 362, "completed": 4950108465200}
+{"t": 4950548020000, "event": "token", "phase": "decode", "case": "turn4", "output_number": 21, "index": 21, "token_id": 3175, "completed": 4950548018700}
+{"t": 4950987463800, "event": "token", "phase": "decode", "case": "turn4", "output_number": 22, "index": 22, "token_id": 20458, "completed": 4950987462100}
+{"t": 4951426207000, "event": "token", "phase": "decode", "case": "turn4", "output_number": 23, "index": 23, "token_id": 3491, "completed": 4951426205300}
+{"t": 4951863744800, "event": "token", "phase": "decode", "case": "turn4", "output_number": 24, "index": 24, "token_id": 25, "completed": 4951863743100}
+{"t": 4952304465400, "event": "token", "phase": "decode", "case": "turn4", "output_number": 25, "index": 25, "token_id": 2160, "completed": 4952304463700}
+{"t": 4952740566000, "event": "token", "phase": "decode", "case": "turn4", "output_number": 26, "index": 26, "token_id": 279, "completed": 4952740564600}
+{"t": 4953183710200, "event": "token", "phase": "decode", "case": "turn4", "output_number": 27, "index": 27, "token_id": 3405, "completed": 4953183708600}
+{"t": 4953624859700, "event": "token", "phase": "decode", "case": "turn4", "output_number": 28, "index": 28, "token_id": 18577, "completed": 4953624858400}
+{"t": 4954064356900, "event": "token", "phase": "decode", "case": "turn4", "output_number": 29, "index": 29, "token_id": 304, "completed": 4954064355200}
+{"t": 4954505005000, "event": "token", "phase": "decode", "case": "turn4", "output_number": 30, "index": 30, "token_id": 271, "completed": 4954505003300}
+{"t": 4954941645300, "event": "token", "phase": "decode", "case": "turn4", "output_number": 31, "index": 31, "token_id": 14582, "completed": 4954941643500}
+{"t": 4955376867000, "event": "token", "phase": "decode", "case": "turn4", "output_number": 32, "index": 32, "token_id": 25, "completed": 4955376865500}
+{"t": 4955376952700, "event": "begin", "phase": "record", "case": "turn4", "output_number": null}
+{"t": 4955377254000, "event": "answer", "phase": "record", "case": "turn4", "output_number": null, "ids": [576, 16205, 504, 264, 13638, 3940, 646, 1281, 432, 5000, 311, 1490, 264, 326, 57909, 3941, 279, 22708, 624, 362, 3175, 20458, 3491, 25, 2160, 279, 3405, 18577, 304, 271, 14582, 25], "text": " The smoke from a forest fire can make it difficult to see a lighthouse across the bay.\n A single-select problem: Is the question answered in\n\nQuestion:", "start": 4941272142700, "first": 4941719781300, "end": 4955376865500, "seconds": 14.1047228, "context_after": 195, "peak_rss": 27015716864, "torch_peak": 23130624, "summary": "turn4: 163 in context, 32 out in 14.105 s, 2.269 tok/s"}
+{"t": 4955377284200, "event": "begin", "phase": "prepare", "case": "turn5", "output_number": null}
+{"t": 4955379657600, "event": "begin", "phase": "prefill", "case": "turn5", "output_number": 1, "prompt": "Why might a ship also need a foghorn?", "text": "\n\nQuestion: Why might a ship also need a foghorn?\nAnswer:", "input_ids": [25, 271, 14582, 25, 8429, 2578, 264, 8284, 1083, 1184, 264, 30249, 50884, 5267, 16141, 25], "cached": 194, "context": 210}
+{"t": 4955821629600, "event": "begin", "phase": "decode", "case": "turn5", "output_number": 2}
+{"t": 4955821698700, "event": "token", "phase": "decode", "case": "turn5", "output_number": 2, "index": 1, "token_id": 362, "completed": 4955821623600}
+{"t": 4956258209400, "event": "token", "phase": "decode", "case": "turn5", "output_number": 2, "index": 2, "token_id": 8284, "completed": 4956258208200}
+{"t": 4956694735700, "event": "token", "phase": "decode", "case": "turn5", "output_number": 3, "index": 3, "token_id": 2578, "completed": 4956694734300}
+{"t": 4957136034300, "event": "token", "phase": "decode", "case": "turn5", "output_number": 4, "index": 4, "token_id": 1083, "completed": 4957136032100}
+{"t": 4957577250800, "event": "token", "phase": "decode", "case": "turn5", "output_number": 5, "index": 5, "token_id": 1184, "completed": 4957577248800}
+{"t": 4958016646100, "event": "token", "phase": "decode", "case": "turn5", "output_number": 6, "index": 6, "token_id": 264, "completed": 4958016644500}
+{"t": 4958457862000, "event": "token", "phase": "decode", "case": "turn5", "output_number": 7, "index": 7, "token_id": 30249, "completed": 4958457860500}
+{"t": 4958899035300, "event": "token", "phase": "decode", "case": "turn5", "output_number": 8, "index": 8, "token_id": 50884, "completed": 4958899033900}
+{"t": 4959337476400, "event": "token", "phase": "decode", "case": "turn5", "output_number": 9, "index": 9, "token_id": 311, "completed": 4959337474600}
+{"t": 4959774357600, "event": "token", "phase": "decode", "case": "turn5", "output_number": 10, "index": 10, "token_id": 1492, "completed": 4959774356000}
+{"t": 4960212036800, "event": "token", "phase": "decode", "case": "turn5", "output_number": 11, "index": 11, "token_id": 432, "completed": 4960212035300}
+{"t": 4960650409500, "event": "token", "phase": "decode", "case": "turn5", "output_number": 12, "index": 12, "token_id": 20876, "completed": 4960650408200}
+{"t": 4961088724500, "event": "token", "phase": "decode", "case": "turn5", "output_number": 13, "index": 13, "token_id": 1526, "completed": 4961088722700}
+{"t": 4961526120700, "event": "token", "phase": "decode", "case": "turn5", "output_number": 14, "index": 14, "token_id": 30249, "completed": 4961526119400}
+{"t": 4961963548600, "event": "token", "phase": "decode", "case": "turn5", "output_number": 15, "index": 15, "token_id": 4577, "completed": 4961963547200}
+{"t": 4962403175000, "event": "token", "phase": "decode", "case": "turn5", "output_number": 16, "index": 16, "token_id": 4682, "completed": 4962403173400}
+{"t": 4962839626700, "event": "token", "phase": "decode", "case": "turn5", "output_number": 17, "index": 17, "token_id": 624, "completed": 4962839624900}
+{"t": 4963278139500, "event": "token", "phase": "decode", "case": "turn5", "output_number": 18, "index": 18, "token_id": 362, "completed": 4963278137900}
+{"t": 4963719310800, "event": "token", "phase": "decode", "case": "turn5", "output_number": 19, "index": 19, "token_id": 3175, "completed": 4963719309000}
+{"t": 4964165538800, "event": "token", "phase": "decode", "case": "turn5", "output_number": 20, "index": 20, "token_id": 20458, "completed": 4964165537300}
+{"t": 4964602928900, "event": "token", "phase": "decode", "case": "turn5", "output_number": 21, "index": 21, "token_id": 3491, "completed": 4964602927300}
+{"t": 4965044048100, "event": "token", "phase": "decode", "case": "turn5", "output_number": 22, "index": 22, "token_id": 25, "completed": 4965044046300}
+{"t": 4965483228800, "event": "token", "phase": "decode", "case": "turn5", "output_number": 23, "index": 23, "token_id": 2160, "completed": 4965483227200}
+{"t": 4965920514400, "event": "token", "phase": "decode", "case": "turn5", "output_number": 24, "index": 24, "token_id": 279, "completed": 4965920512900}
+{"t": 4966357619800, "event": "token", "phase": "decode", "case": "turn5", "output_number": 25, "index": 25, "token_id": 3405, "completed": 4966357618100}
+{"t": 4966795646500, "event": "token", "phase": "decode", "case": "turn5", "output_number": 26, "index": 26, "token_id": 18577, "completed": 4966795644800}
+{"t": 4967232531800, "event": "token", "phase": "decode", "case": "turn5", "output_number": 27, "index": 27, "token_id": 304, "completed": 4967232530300}
+{"t": 4967681492000, "event": "token", "phase": "decode", "case": "turn5", "output_number": 28, "index": 28, "token_id": 271, "completed": 4967681490400}
+{"t": 4968125034800, "event": "token", "phase": "decode", "case": "turn5", "output_number": 29, "index": 29, "token_id": 14582, "completed": 4968125033300}
+{"t": 4968568126900, "event": "token", "phase": "decode", "case": "turn5", "output_number": 30, "index": 30, "token_id": 25, "completed": 4968568124900}
+{"t": 4969006343600, "event": "token", "phase": "decode", "case": "turn5", "output_number": 31, "index": 31, "token_id": 3555, "completed": 4969006342000}
+{"t": 4969452704400, "event": "token", "phase": "decode", "case": "turn5", "output_number": 32, "index": 32, "token_id": 374, "completed": 4969452702800}
+{"t": 4969452766100, "event": "begin", "phase": "record", "case": "turn5", "output_number": null}
+{"t": 4969453038600, "event": "answer", "phase": "record", "case": "turn5", "output_number": null, "ids": [362, 8284, 2578, 1083, 1184, 264, 30249, 50884, 311, 1492, 432, 20876, 1526, 30249, 4577, 4682, 624, 362, 3175, 20458, 3491, 25, 2160, 279, 3405, 18577, 304, 271, 14582, 25, 3555, 374], "text": " A ship might also need a foghorn to help it navigate through foggy conditions.\n A single-select problem: Is the question answered in\n\nQuestion: What is", "start": 4955379701900, "first": 4955821623600, "end": 4969452702800, "seconds": 14.0730009, "context_after": 242, "peak_rss": 27015716864, "torch_peak": 26499584, "summary": "turn5: 210 in context, 32 out in 14.073 s, 2.274 tok/s"}
+{"t": 4969453068200, "event": "begin", "phase": "prepare", "case": "turn6", "output_number": null}
+{"t": 4969453445100, "event": "begin", "phase": "prefill", "case": "turn6", "output_number": 1, "prompt": "How would a sailor estimate distance from a flash and a delayed horn?", "text": "\n\nQuestion: How would a sailor estimate distance from a flash and a delayed horn?\nAnswer:", "input_ids": [374, 271, 14582, 25, 2585, 1035, 264, 92537, 16045, 6010, 504, 264, 8217, 323, 264, 22706, 20631, 5267, 16141, 25], "cached": 241, "context": 261}
+{"t": 4969895072500, "event": "begin", "phase": "decode", "case": "turn6", "output_number": 2}
+{"t": 4969895124800, "event": "token", "phase": "decode", "case": "turn6", "output_number": 2, "index": 1, "token_id": 362, "completed": 4969895069000}
+{"t": 4970330367500, "event": "token", "phase": "decode", "case": "turn6", "output_number": 2, "index": 2, "token_id": 92537, "completed": 4970330365900}
+{"t": 4970767497400, "event": "token", "phase": "decode", "case": "turn6", "output_number": 3, "index": 3, "token_id": 646, "completed": 4970767495600}
+{"t": 4971204936800, "event": "token", "phase": "decode", "case": "turn6", "output_number": 4, "index": 4, "token_id": 16045, "completed": 4971204935100}
+{"t": 4971644719500, "event": "token", "phase": "decode", "case": "turn6", "output_number": 5, "index": 5, "token_id": 6010, "completed": 4971644717900}
+{"t": 4972085875900, "event": "token", "phase": "decode", "case": "turn6", "output_number": 6, "index": 6, "token_id": 504, "completed": 4972085874200}
+{"t": 4972525894700, "event": "token", "phase": "decode", "case": "turn6", "output_number": 7, "index": 7, "token_id": 264, "completed": 4972525893100}
+{"t": 4972965905100, "event": "token", "phase": "decode", "case": "turn6", "output_number": 8, "index": 8, "token_id": 8217, "completed": 4972965903600}
+{"t": 4973406269000, "event": "token", "phase": "decode", "case": "turn6", "output_number": 9, "index": 9, "token_id": 323, "completed": 4973406267200}
+{"t": 4973843661100, "event": "token", "phase": "decode", "case": "turn6", "output_number": 10, "index": 10, "token_id": 264, "completed": 4973843659600}
+{"t": 4974280930700, "event": "token", "phase": "decode", "case": "turn6", "output_number": 11, "index": 11, "token_id": 22706, "completed": 4974280929000}
+{"t": 4974728010400, "event": "token", "phase": "decode", "case": "turn6", "output_number": 12, "index": 12, "token_id": 20631, "completed": 4974728008900}
+{"t": 4975170408200, "event": "token", "phase": "decode", "case": "turn6", "output_number": 13, "index": 13, "token_id": 553, "completed": 4975170405900}
+{"t": 4975612219200, "event": "token", "phase": "decode", "case": "turn6", "output_number": 14, "index": 14, "token_id": 1667, "completed": 4975612217700}
+{"t": 4976056226400, "event": "token", "phase": "decode", "case": "turn6", "output_number": 15, "index": 15, "token_id": 279, "completed": 4976056224700}
+{"t": 4976498579000, "event": "token", "phase": "decode", "case": "turn6", "output_number": 16, "index": 16, "token_id": 882, "completed": 4976498577600}
+{"t": 4976939783200, "event": "token", "phase": "decode", "case": "turn6", "output_number": 17, "index": 17, "token_id": 6672, "completed": 4976939781400}
+{"t": 4977378468700, "event": "token", "phase": "decode", "case": "turn6", "output_number": 18, "index": 18, "token_id": 1948, "completed": 4977378467400}
+{"t": 4977819336000, "event": "token", "phase": "decode", "case": "turn6", "output_number": 19, "index": 19, "token_id": 279, "completed": 4977819334500}
+{"t": 4978254725000, "event": "token", "phase": "decode", "case": "turn6", "output_number": 20, "index": 20, "token_id": 1378, "completed": 4978254723100}
+{"t": 4978694103700, "event": "token", "phase": "decode", "case": "turn6", "output_number": 21, "index": 21, "token_id": 4357, "completed": 4978694102400}
+{"t": 4979133775800, "event": "token", "phase": "decode", "case": "turn6", "output_number": 22, "index": 22, "token_id": 624, "completed": 4979133774200}
+{"t": 4979572787300, "event": "token", "phase": "decode", "case": "turn6", "output_number": 23, "index": 23, "token_id": 362, "completed": 4979572777200}
+{"t": 4980015380000, "event": "token", "phase": "decode", "case": "turn6", "output_number": 24, "index": 24, "token_id": 3175, "completed": 4980015378000}
+{"t": 4980463013800, "event": "token", "phase": "decode", "case": "turn6", "output_number": 25, "index": 25, "token_id": 20458, "completed": 4980463011900}
+{"t": 4980900956400, "event": "token", "phase": "decode", "case": "turn6", "output_number": 26, "index": 26, "token_id": 3491, "completed": 4980900954700}
+{"t": 4981339565700, "event": "token", "phase": "decode", "case": "turn6", "output_number": 27, "index": 27, "token_id": 25, "completed": 4981339564100}
+{"t": 4981779313800, "event": "token", "phase": "decode", "case": "turn6", "output_number": 28, "index": 28, "token_id": 2160, "completed": 4981779312300}
+{"t": 4982218136500, "event": "token", "phase": "decode", "case": "turn6", "output_number": 29, "index": 29, "token_id": 279, "completed": 4982218134800}
+{"t": 4982662991500, "event": "token", "phase": "decode", "case": "turn6", "output_number": 30, "index": 30, "token_id": 3405, "completed": 4982662989900}
+{"t": 4983104803300, "event": "token", "phase": "decode", "case": "turn6", "output_number": 31, "index": 31, "token_id": 18577, "completed": 4983104801700}
+{"t": 4983542508700, "event": "token", "phase": "decode", "case": "turn6", "output_number": 32, "index": 32, "token_id": 304, "completed": 4983542507100}
+{"t": 4983542562600, "event": "begin", "phase": "record", "case": "turn6", "output_number": null}
+{"t": 4983542837000, "event": "answer", "phase": "record", "case": "turn6", "output_number": null, "ids": [362, 92537, 646, 16045, 6010, 504, 264, 8217, 323, 264, 22706, 20631, 553, 1667, 279, 882, 6672, 1948, 279, 1378, 4357, 624, 362, 3175, 20458, 3491, 25, 2160, 279, 3405, 18577, 304], "text": " A sailor can estimate distance from a flash and a delayed horn by using the time difference between the two events.\n A single-select problem: Is the question answered in", "start": 4969453477200, "first": 4969895069000, "end": 4983542507100, "seconds": 14.0890299, "context_after": 293, "peak_rss": 27015716864, "torch_peak": 30155264, "summary": "turn6: 261 in context, 32 out in 14.089 s, 2.271 tok/s"}
+{"t": 4983542865700, "event": "begin", "phase": "prepare", "case": "turn7", "output_number": null}
+{"t": 4983543234100, "event": "begin", "phase": "prefill", "case": "turn7", "output_number": 1, "prompt": "If the delay is six seconds, roughly how far away is the lighthouse?", "text": "\n\nQuestion: If the delay is six seconds, roughly how far away is the lighthouse?\nAnswer:", "input_ids": [304, 271, 14582, 25, 1416, 279, 7626, 374, 4743, 6486, 11, 17267, 1246, 3041, 3123, 374, 279, 326, 57909, 5267, 16141, 25], "cached": 292, "context": 314}
+{"t": 4983984639000, "event": "begin", "phase": "decode", "case": "turn7", "output_number": 2}
+{"t": 4983984712400, "event": "token", "phase": "decode", "case": "turn7", "output_number": 2, "index": 1, "token_id": 1416, "completed": 4983984634200}
+{"t": 4984422757700, "event": "token", "phase": "decode", "case": "turn7", "output_number": 2, "index": 2, "token_id": 279, "completed": 4984422756100}
+{"t": 4984859965900, "event": "token", "phase": "decode", "case": "turn7", "output_number": 3, "index": 3, "token_id": 7626, "completed": 4984859964100}
+{"t": 4985301845200, "event": "token", "phase": "decode", "case": "turn7", "output_number": 4, "index": 4, "token_id": 374, "completed": 4985301843500}
+{"t": 4985747933100, "event": "token", "phase": "decode", "case": "turn7", "output_number": 5, "index": 5, "token_id": 4743, "completed": 4985747931400}
+{"t": 4986190278500, "event": "token", "phase": "decode", "case": "turn7", "output_number": 6, "index": 6, "token_id": 6486, "completed": 4986190276700}
+{"t": 4986632748200, "event": "token", "phase": "decode", "case": "turn7", "output_number": 7, "index": 7, "token_id": 11, "completed": 4986632746700}
+{"t": 4987081068300, "event": "token", "phase": "decode", "case": "turn7", "output_number": 8, "index": 8, "token_id": 279, "completed": 4987081067100}
+{"t": 4987522858900, "event": "token", "phase": "decode", "case": "turn7", "output_number": 9, "index": 9, "token_id": 326, "completed": 4987522857000}
+{"t": 4987965807500, "event": "token", "phase": "decode", "case": "turn7", "output_number": 10, "index": 10, "token_id": 57909, "completed": 4987965806000}
+{"t": 4988403014100, "event": "token", "phase": "decode", "case": "turn7", "output_number": 11, "index": 11, "token_id": 374, "completed": 4988403012100}
+{"t": 4988841303300, "event": "token", "phase": "decode", "case": "turn7", "output_number": 12, "index": 12, "token_id": 17267, "completed": 4988841301600}
+{"t": 4989278167900, "event": "token", "phase": "decode", "case": "turn7", "output_number": 13, "index": 13, "token_id": 220, "completed": 4989278166500}
+{"t": 4989717549600, "event": "token", "phase": "decode", "case": "turn7", "output_number": 14, "index": 14, "token_id": 16, "completed": 4989717548200}
+{"t": 4990154840200, "event": "token", "phase": "decode", "case": "turn7", "output_number": 15, "index": 15, "token_id": 13, "completed": 4990154838700}
+{"t": 4990591180200, "event": "token", "phase": "decode", "case": "turn7", "output_number": 16, "index": 16, "token_id": 23, "completed": 4990591178300}
+{"t": 4991038471100, "event": "token", "phase": "decode", "case": "turn7", "output_number": 17, "index": 17, "token_id": 8756, "completed": 4991038469400}
+{"t": 4991476766400, "event": "token", "phase": "decode", "case": "turn7", "output_number": 18, "index": 18, "token_id": 3123, "completed": 4991476764900}
+{"t": 4991914739400, "event": "token", "phase": "decode", "case": "turn7", "output_number": 19, "index": 19, "token_id": 624, "completed": 4991914738000}
+{"t": 4992353257000, "event": "token", "phase": "decode", "case": "turn7", "output_number": 20, "index": 20, "token_id": 362, "completed": 4992353255300}
+{"t": 4992789188700, "event": "token", "phase": "decode", "case": "turn7", "output_number": 21, "index": 21, "token_id": 3175, "completed": 4992789187000}
+{"t": 4993226778100, "event": "token", "phase": "decode", "case": "turn7", "output_number": 22, "index": 22, "token_id": 20458, "completed": 4993226776100}
+{"t": 4993664441000, "event": "token", "phase": "decode", "case": "turn7", "output_number": 23, "index": 23, "token_id": 3491, "completed": 4993664439200}
+{"t": 4994103532600, "event": "token", "phase": "decode", "case": "turn7", "output_number": 24, "index": 24, "token_id": 25, "completed": 4994103531000}
+{"t": 4994540640500, "event": "token", "phase": "decode", "case": "turn7", "output_number": 25, "index": 25, "token_id": 2160, "completed": 4994540638600}
+{"t": 4994976821600, "event": "token", "phase": "decode", "case": "turn7", "output_number": 26, "index": 26, "token_id": 279, "completed": 4994976819900}
+{"t": 4995414350900, "event": "token", "phase": "decode", "case": "turn7", "output_number": 27, "index": 27, "token_id": 3405, "completed": 4995414349200}
+{"t": 4995850145300, "event": "token", "phase": "decode", "case": "turn7", "output_number": 28, "index": 28, "token_id": 18577, "completed": 4995850143800}
+{"t": 4996296245700, "event": "token", "phase": "decode", "case": "turn7", "output_number": 29, "index": 29, "token_id": 304, "completed": 4996296244100}
+{"t": 4996734124400, "event": "token", "phase": "decode", "case": "turn7", "output_number": 30, "index": 30, "token_id": 271, "completed": 4996734122400}
+{"t": 4997172602700, "event": "token", "phase": "decode", "case": "turn7", "output_number": 31, "index": 31, "token_id": 14582, "completed": 4997172601200}
+{"t": 4997610119500, "event": "token", "phase": "decode", "case": "turn7", "output_number": 32, "index": 32, "token_id": 25, "completed": 4997610117700}
+{"t": 4997610172400, "event": "begin", "phase": "record", "case": "turn7", "output_number": null}
+{"t": 4997610455700, "event": "answer", "phase": "record", "case": "turn7", "output_number": null, "ids": [1416, 279, 7626, 374, 4743, 6486, 11, 279, 326, 57909, 374, 17267, 220, 16, 13, 23, 8756, 3123, 624, 362, 3175, 20458, 3491, 25, 2160, 279, 3405, 18577, 304, 271, 14582, 25], "text": " If the delay is six seconds, the lighthouse is roughly 1.8 miles away.\n A single-select problem: Is the question answered in\n\nQuestion:", "start": 4983543263800, "first": 4983984634200, "end": 4997610117700, "seconds": 14.0668539, "context_after": 346, "peak_rss": 27015716864, "torch_peak": 33954304, "summary": "turn7: 314 in context, 32 out in 14.067 s, 2.275 tok/s"}
+{"t": 4997610486200, "event": "begin", "phase": "prepare", "case": "turn8", "output_number": null}
+{"t": 4997610864900, "event": "begin", "phase": "prefill", "case": "turn8", "output_number": 1, "prompt": "Which factors could make that estimate inaccurate?", "text": "\n\nQuestion: Which factors could make that estimate inaccurate?\nAnswer:", "input_ids": [25, 271, 14582, 25, 15920, 9363, 1410, 1281, 429, 16045, 49404, 5267, 16141, 25], "cached": 345, "context": 359}
+{"t": 4998059729900, "event": "begin", "phase": "decode", "case": "turn8", "output_number": 2}
+{"t": 4998059789300, "event": "token", "phase": "decode", "case": "turn8", "output_number": 2, "index": 1, "token_id": 576, "completed": 4998059725600}
+{"t": 4998500464900, "event": "token", "phase": "decode", "case": "turn8", "output_number": 2, "index": 2, "token_id": 16045, "completed": 4998500463400}
+{"t": 4998940074100, "event": "token", "phase": "decode", "case": "turn8", "output_number": 3, "index": 3, "token_id": 1410, "completed": 4998940072800}
+{"t": 4999380972600, "event": "token", "phase": "decode", "case": "turn8", "output_number": 4, "index": 4, "token_id": 387, "completed": 4999380971100}
+{"t": 4999821738700, "event": "token", "phase": "decode", "case": "turn8", "output_number": 5, "index": 5, "token_id": 49404, "completed": 4999821736600}
+{"t": 5000259027200, "event": "token", "phase": "decode", "case": "turn8", "output_number": 6, "index": 6, "token_id": 421, "completed": 5000259025900}
+{"t": 5000697775200, "event": "token", "phase": "decode", "case": "turn8", "output_number": 7, "index": 7, "token_id": 279, "completed": 5000697773500}
+{"t": 5001136268900, "event": "token", "phase": "decode", "case": "turn8", "output_number": 8, "index": 8, "token_id": 4628, "completed": 5001136267300}
+{"t": 5001581044200, "event": "token", "phase": "decode", "case": "turn8", "output_number": 9, "index": 9, "token_id": 315, "completed": 5001581042200}
+{"t": 5002025051800, "event": "token", "phase": "decode", "case": "turn8", "output_number": 10, "index": 10, "token_id": 5112, "completed": 5002025050000}
+{"t": 5002464374300, "event": "token", "phase": "decode", "case": "turn8", "output_number": 11, "index": 11, "token_id": 374, "completed": 5002464372500}
+{"t": 5002902005100, "event": "token", "phase": "decode", "case": "turn8", "output_number": 12, "index": 12, "token_id": 537, "completed": 5002902003500}
+{"t": 5003339865900, "event": "token", "phase": "decode", "case": "turn8", "output_number": 13, "index": 13, "token_id": 6783, "completed": 5003339864200}
+{"t": 5003775599500, "event": "token", "phase": "decode", "case": "turn8", "output_number": 14, "index": 14, "token_id": 476, "completed": 5003775598000}
+{"t": 5004211476700, "event": "token", "phase": "decode", "case": "turn8", "output_number": 15, "index": 15, "token_id": 421, "completed": 5004211474900}
+{"t": 5004648155400, "event": "token", "phase": "decode", "case": "turn8", "output_number": 16, "index": 16, "token_id": 1052, "completed": 5004648154000}
+{"t": 5005087226900, "event": "token", "phase": "decode", "case": "turn8", "output_number": 17, "index": 17, "token_id": 525, "completed": 5005087224800}
+{"t": 5005532731300, "event": "token", "phase": "decode", "case": "turn8", "output_number": 18, "index": 18, "token_id": 31016, "completed": 5005532729700}
+{"t": 5005982815900, "event": "token", "phase": "decode", "case": "turn8", "output_number": 19, "index": 19, "token_id": 476, "completed": 5005982814500}
+{"t": 5006422045400, "event": "token", "phase": "decode", "case": "turn8", "output_number": 20, "index": 20, "token_id": 31217, "completed": 5006422044000}
+{"t": 5006862414900, "event": "token", "phase": "decode", "case": "turn8", "output_number": 21, "index": 21, "token_id": 1948, "completed": 5006862413100}
+{"t": 5007303908600, "event": "token", "phase": "decode", "case": "turn8", "output_number": 22, "index": 22, "token_id": 279, "completed": 5007303906800}
+{"t": 5007741697900, "event": "token", "phase": "decode", "case": "turn8", "output_number": 23, "index": 23, "token_id": 8217, "completed": 5007741696500}
+{"t": 5008183787700, "event": "token", "phase": "decode", "case": "turn8", "output_number": 24, "index": 24, "token_id": 323, "completed": 5008183786100}
+{"t": 5008621125500, "event": "token", "phase": "decode", "case": "turn8", "output_number": 25, "index": 25, "token_id": 279, "completed": 5008621123900}
+{"t": 5009059939500, "event": "token", "phase": "decode", "case": "turn8", "output_number": 26, "index": 26, "token_id": 20631, "completed": 5009059937600}
+{"t": 5009498021000, "event": "token", "phase": "decode", "case": "turn8", "output_number": 27, "index": 27, "token_id": 624, "completed": 5009498019000}
+{"t": 5009934741300, "event": "token", "phase": "decode", "case": "turn8", "output_number": 28, "index": 28, "token_id": 362, "completed": 5009934738200}
+{"t": 5010372825100, "event": "token", "phase": "decode", "case": "turn8", "output_number": 29, "index": 29, "token_id": 3175, "completed": 5010372823600}
+{"t": 5010809473900, "event": "token", "phase": "decode", "case": "turn8", "output_number": 30, "index": 30, "token_id": 20458, "completed": 5010809472400}
+{"t": 5011244048000, "event": "token", "phase": "decode", "case": "turn8", "output_number": 31, "index": 31, "token_id": 3491, "completed": 5011244046300}
+{"t": 5011684452600, "event": "token", "phase": "decode", "case": "turn8", "output_number": 32, "index": 32, "token_id": 25, "completed": 5011684450100}
+{"t": 5011684521300, "event": "begin", "phase": "record", "case": "turn8", "output_number": null}
+{"t": 5011684877300, "event": "answer", "phase": "record", "case": "turn8", "output_number": null, "ids": [576, 16045, 1410, 387, 49404, 421, 279, 4628, 315, 5112, 374, 537, 6783, 476, 421, 1052, 525, 31016, 476, 31217, 1948, 279, 8217, 323, 279, 20631, 624, 362, 3175, 20458, 3491, 25], "text": " The estimate could be inaccurate if the speed of sound is not constant or if there are obstacles or interference between the flash and the horn.\n A single-select problem:", "start": 4997610897300, "first": 4998059725600, "end": 5011684450100, "seconds": 14.0735528, "context_after": 391, "peak_rss": 27015716864, "torch_peak": 37179904, "summary": "turn8: 359 in context, 32 out in 14.074 s, 2.274 tok/s"}
+{"t": 5011685278200, "event": "begin", "phase": "complete", "case": "", "output_number": null}
+{"t": 5011685324600, "event": "streaming", "phase": "complete", "case": "", "output_number": null, "stats": {"resident_groups_count": 17, "streamed_groups_count": 103, "resident_vram_bytes": 3044490592, "staging_ring_vram_bytes": 388038144, "pinned_host_overflow_bytes": 7917414144, "freed_duplicate_cpu_plan_bytes": 10961850872, "unpack_scratch_bytes": 0, "h2d_enqueue_count": 36960, "h2d_bytes_transferred": 2914676334592, "tag_hit_skip_count": 704, "cudagraph_enabled": false}}
+{"t": 5011685357900, "event": "finish", "phase": "complete", "case": "", "output_number": null, "peak_rss": 27015716864, "peak_commit": 28723625984}

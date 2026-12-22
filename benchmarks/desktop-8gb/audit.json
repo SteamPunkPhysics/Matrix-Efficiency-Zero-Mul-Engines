@@ -1,0 +1,64 @@
+{
+  "engine": {
+    "used": 7.400338663922289,
+    "dedicated": 3.4563814433248097,
+    "shared": 7.5266808253501924,
+    "rss": 8.646931847888998,
+    "local": 3.4563814433248097,
+    "nonlocal": 7.5266808253501924,
+    "local_different_samples": 0,
+    "nonlocal_different_samples": 0,
+    "weight_bytes": 15231233024,
+    "torch_allocated": 265728,
+    "attention": "sdpa",
+    "map_s": 2.5799045
+  },
+  "stock": {
+    "used": 7.694639230716318,
+    "dedicated": 5.876385869677846,
+    "shared": 8.733303108676134,
+    "rss": 10.274853499932808,
+    "local": 5.876328481088228,
+    "nonlocal": 8.733281428542279,
+    "local_different_samples": 9,
+    "nonlocal_different_samples": 6,
+    "weight_bytes": 15231233024,
+    "torch_allocated": 15276322304,
+    "attention": "sdpa",
+    "map_s": 1.1865501
+  },
+  "identical_replies": 9,
+  "matching_times": [
+    128.0639328,
+    312.9145442
+  ],
+  "identical_ratio": 2.4434244471367665,
+  "common_decisions": 329,
+  "same_history_time": [
+    146.2317996,
+    357.7182428
+  ],
+  "same_history_ratio": 2.446241130715046,
+  "ratios": [
+    2.4691117684084265,
+    2.4592083723476774,
+    2.4526019856549373,
+    2.4025493769400903,
+    2.3792424494739874,
+    2.3870047579038345,
+    2.406210785792795,
+    2.4860627227698315,
+    2.5310526408093796,
+    2.469549451802271,
+    2.480266091191943
+  ],
+  "overtook": 36,
+  "times_at_crossing": [
+    95.4438633,
+    95.9822542
+  ],
+  "peak_dedicated_saved_pct": 42.90971688589552,
+  "avg_dedicated_saved_pct": 41.18185020558742,
+  "avg_rss_saved_pct": 15.84374562668417,
+  "generation_wait_saved_pct": 59.14353617974953
+}

@@ -1,0 +1,62 @@
+baseline NVIDIA GeForce RTX 3060 Ti, 610.88, Enabled, 8192, 2228
+begin  load
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:00,  6.56it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  6.61it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:00<00:00,  6.51it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00,  6.59it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00,  6.57it/s]
+step BF16 weights mapped on CPU
+ready Model on GPU, starting prompts
+begin forum1 prepare
+begin forum1 prefill
+begin forum1 decode
+begin forum1 record
+answer forum1: 11 in context, 32 out in 14.280 s, 2.241 tok/s
+begin forum2 prepare
+begin forum2 prefill
+begin forum2 decode
+begin forum2 record
+answer forum2: 11 in context, 32 out in 14.102 s, 2.269 tok/s
+begin forum3 prepare
+begin forum3 prefill
+begin forum3 decode
+begin forum3 record
+answer forum3: 10 in context, 32 out in 14.198 s, 2.254 tok/s
+begin turn1 prepare
+begin turn1 prefill
+begin turn1 decode
+begin turn1 record
+answer turn1: 15 in context, 32 out in 14.134 s, 2.264 tok/s
+begin turn2 prepare
+begin turn2 prefill
+begin turn2 decode
+begin turn2 record
+answer turn2: 64 in context, 32 out in 14.119 s, 2.267 tok/s
+begin turn3 prepare
+begin turn3 prefill
+begin turn3 decode
+begin turn3 record
+answer turn3: 113 in context, 32 out in 14.122 s, 2.266 tok/s
+begin turn4 prepare
+begin turn4 prefill
+begin turn4 decode
+begin turn4 record
+answer turn4: 163 in context, 32 out in 14.105 s, 2.269 tok/s
+begin turn5 prepare
+begin turn5 prefill
+begin turn5 decode
+begin turn5 record
+answer turn5: 210 in context, 32 out in 14.073 s, 2.274 tok/s
+begin turn6 prepare
+begin turn6 prefill
+begin turn6 decode
+begin turn6 record
+answer turn6: 261 in context, 32 out in 14.089 s, 2.271 tok/s
+begin turn7 prepare
+begin turn7 prefill
+begin turn7 decode
+begin turn7 record
+answer turn7: 314 in context, 32 out in 14.067 s, 2.275 tok/s
+begin turn8 prepare
+begin turn8 prefill
+begin turn8 decode
+begin turn8 record
+answer turn8: 359 in context, 32 out in 14.074 s, 2.274 tok/s
+begin  complete
+finish  complete

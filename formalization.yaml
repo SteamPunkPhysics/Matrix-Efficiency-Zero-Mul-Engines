@@ -26,7 +26,7 @@ project:
     library).
     Second, HyperplaneIncidence proves non-vanishing pointwise reconstruction and canonical
     hyperplane basis expansion over every [CommRing R] [Invertible (5 : R)] (excluding char(R) = 5
-    for d >= 2), outlier-immune slice-mode tap recovery under F_5-linear independence (> 2r
+    for d >= 2), outlier-immune slice-mode tap-contrast recovery (c(t) - c(0)) under F_5-linear independence (> 2r
     strict-mode margin), rank-nullity 5-point projective kernel-line denoising for arbitrary m < d
     subspaces over any [AddCommGroup R], end-to-end blind operator recovery over [CommRing R]
     [Invertible (5 : R)] from noisy observations obs = w + E alone whenever the active canonical
@@ -38,8 +38,8 @@ project:
     baseline u_base, and outlier field E via centered Radon contrast inversion, and proving
     uniqueness of the clean signal's zero-anchored canonical decomposition across canonDirs d), and
     complete signed origin-plus-contrast 4 x 4 block determinant factorization.
-    Third, SharedTernaryHorner proves unconditional canonical length-(F+1) Non-Adjacent Form (NAF)
-    existence, uniqueness, and <= (F+2)/2 Hamming sparsity with byte-width 243-state 5-trit coding,
+    Third, SharedTernaryHorner proves canonical length-(F+1) Non-Adjacent Form (NAF)
+    existence, uniqueness, and <= (F+2)/2 Hamming sparsity for integers |n| < 2^F with byte-width 243-state 5-trit coding,
     proves exact single-gate minimax optimality (3^b - 1)/2 - b of b-input signed-ternary block
     tables for every block width b >= 1 (matching [AddCommGroup R] construction using
     (3^b - 1)/2 - b binary +/- gates and (3^b - 1)/2 negations against an unconditional lower bound
@@ -57,8 +57,8 @@ project:
     to 2 NAF trits per entry and strictly beating shift-free F-bit binary active-plane summation
     (F K - 1) m n (for m, n >= 1, F >= 3, 2 F + 2 <= K (F - 2)); and explicit b = 5
     weight-specialized evaluation-cost thresholds (n >= 1 unshared dominance at m(F+1) >= 30
-    binary +/- and >= 60 with negations; F = 7, |W_{i,k}| < 128 schoolbook dominance at N >= 80
-    binary +/- and N >= 140 with negations).
+    binary +/- and >= 60 with negations; F = 7, |W_{i,k}| < 128 square N = 5B schoolbook dominance at N = 5B >= 80
+    binary +/- and N = 5B >= 140 with negations).
   authors: ["Shiva Meucci"]
   responsible_maintainers: ["Shiva Meucci"]
   license: "MIT"
