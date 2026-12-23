@@ -1,8 +1,18 @@
+<p>
+  <a href="https://artcog.org">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/artcog-logo-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset=".github/assets/artcog-logo-light.svg">
+      <img src=".github/assets/artcog-logo-light.svg" alt="ArtCog · Artificial Cognition" height="56">
+    </picture>
+  </a>
+</p>
+
 # Beyond Blind Matrix Arithmetic
 
 **Lossless Sub-2-Byte LLM Inference, Zero-Multiplier Bit-Planes, and Exact Sub-Quadratic Incidence Engines**
 
-*ArtCog Research Technical White Paper · Shiva Meucci · December 2026 · [artcog.org](https://artcog.org)*
+*ArtCog Research Technical White Paper (`WP-2026-01`, v1.2) · Shiva Meucci · December 2026 · [artcog.org](https://artcog.org) · [Download Typeset PDF (`artcog-whitepaper.pdf`)](artcog-whitepaper.pdf)*
 
 ---
 
@@ -124,7 +134,7 @@ To hold our own formalizations to a strict public standard, both ArtCog theorem 
 
 ### Architectural Outlook: Beyond Multiplier-Heavy Silicon
 
-Every GPU benchmark above was achieved *despite* running on conventional hardware whose die area and instruction set are built around dense floating-point multiplier arrays, executing unmodified checkpoints trained without structural constraints. Our synthesized `0-DSP`, `0-BRAM` SystemVerilog tiles and $O(N^2 \log N)$ projective-incidence kernels point to the larger hardware horizon: custom digital and optical architectures that drop dense multiplier arrays entirely in favor of shared bit-plane fan-out and directional wave-incidence geometry, paired with models trained natively to exploit that structure.
+Every GPU benchmark above was achieved *despite* running on conventional hardware whose die area and instruction set are built around dense floating-point multiplier arrays, executing unmodified checkpoints trained without structural constraints. Our synthesized `0-DSP`, `0-BRAM` SystemVerilog tiles and $O(N^2 \log N)$ projective-incidence kernels point to the larger hardware horizon: custom digital and optical architectures that drop dense multiplier arrays entirely in favor of shared bit-plane fan-out and directional hyperplane-incidence geometry, paired with models trained natively to exploit that structure.
 
 ### Quick Reproduction (Linux & Windows, NVIDIA `SM 7.0+`)
 
