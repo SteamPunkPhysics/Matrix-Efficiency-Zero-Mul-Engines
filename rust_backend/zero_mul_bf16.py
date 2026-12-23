@@ -3884,6 +3884,7 @@ class HybridResidentCodebookGroup(nn.Module):
         biases: Optional[Sequence[Optional[torch.Tensor]]] = None,
         *,
         codebook_bits: int = 0,
+        auto_promote_cb12: bool = False,
         backend: str = "auto",
         compile_threads: int = 0,
         release_cpu_plan_on_gpu: bool = True,
@@ -3955,6 +3956,7 @@ class HybridResidentCodebookGroup(nn.Module):
         del b_pieces
 
         out_plan = ctypes.c_void_p(None)
+        plan_ready = False
         if use_cb10:
             rc = rt.lib.t4_cb10_plan_create(
                 ctypes.c_uint32(self.total_rows),
@@ -3965,19 +3967,37 @@ class HybridResidentCodebookGroup(nn.Module):
                 ctypes.c_uint32(compile_threads),
                 ctypes.byref(out_plan),
             )
-            del w_cat
             if rc != T4_OK or not out_plan.value:
+                del w_cat
                 raise RuntimeError(f"t4_cb10_plan_create failed with rc={rc}")
             self._cpu_plan_ptr: Optional[int] = int(out_plan.value)
             info10 = Cb10PlanInfo()
             rc_info = rt.lib.t4_cb10_plan_get_info(ctypes.c_void_p(self._cpu_plan_ptr), ctypes.byref(info10))
             if rc_info != T4_OK:
+                del w_cat
                 rt.lib.t4_cb10_plan_destroy(ctypes.c_void_p(self._cpu_plan_ptr))
                 self._cpu_plan_ptr = None
                 raise RuntimeError(f"t4_cb10_plan_get_info failed with rc={rc_info}")
-            self.info: Any = info10
-            self.scheme_bits: int = int(info10.scheme_bits)
-        else:
+
+            tot_group_w = int(self.total_rows) * int(self.in_features)
+            if (
+                int(codebook_bits) == 0
+                and auto_promote_cb12
+                and rt.has_cb12_cpu_api
+                and self.in_features >= 1536
+                and tot_group_w >= 3_000_000
+                and (int(info10.tail_nnz) * 400 > tot_group_w)
+            ):
+                rt.lib.t4_cb10_plan_destroy(ctypes.c_void_p(self._cpu_plan_ptr))
+                self._cpu_plan_ptr = None
+                out_plan = ctypes.c_void_p(None)
+            else:
+                del w_cat
+                self.info: Any = info10
+                self.scheme_bits: int = int(info10.scheme_bits)
+                plan_ready = True
+
+        if not plan_ready:
             rc = rt.lib.t4_cb12_plan_create(
                 ctypes.c_uint32(self.total_rows),
                 ctypes.c_uint32(self.in_features),
@@ -4206,7 +4226,12 @@ class HybridResidentCodebookGroup(nn.Module):
     def _has_gpu_backend(self, rt: _RustT4Runtime) -> bool:
         return rt.has_cb10_gpu_api if self.is_cb10_family else rt.has_cb12_gpu_api
 
-    def forward_concat(self, x: torch.Tensor) -> torch.Tensor:
+    def forward_concat(
+        self,
+        x: torch.Tensor,
+        *,
+        out_buf: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
         if self._cpu_plan_ptr is None and not self._gpu_plan_by_dev and not self._gpu_stream_by_dev:
             raise RuntimeError("HybridResidentCodebookGroup has already been closed")
         if int(x.shape[-1]) != self.in_features:
@@ -4241,7 +4266,16 @@ class HybridResidentCodebookGroup(nn.Module):
             if dev_idx in self._gpu_stream_by_dev:
                 from _hybrid_autostreamer import execute_streamed_cb_group_with_launcher
 
-                out_gpu = torch.empty((num_drives, self.total_rows), dtype=torch.bfloat16, device=x_gpu.device)
+                if (
+                    out_buf is not None
+                    and out_buf.device == x_gpu.device
+                    and out_buf.dtype == torch.bfloat16
+                    and out_buf.is_contiguous()
+                    and tuple(out_buf.shape) == (num_drives, self.total_rows)
+                ):
+                    out_gpu = out_buf
+                else:
+                    out_gpu = torch.empty((num_drives, self.total_rows), dtype=torch.bfloat16, device=x_gpu.device)
 
                 def _launch_lin(ptrs: Any, cs_h: int) -> None:
                     rc_s = rt.lib.t4_gpu_cb_staged_linear_dev(
@@ -4329,7 +4363,16 @@ class HybridResidentCodebookGroup(nn.Module):
                             out_gpu[:, r0 : r0 + r_cnt] = nn.functional.linear(x_gpu, w_view, b_slice)
                         del w_view, w_chunk_buf
                 else:
-                    out_gpu = torch.empty((num_drives, self.total_rows), dtype=torch.bfloat16, device=x_gpu.device)
+                    if (
+                        out_buf is not None
+                        and out_buf.device == x_gpu.device
+                        and out_buf.dtype == torch.bfloat16
+                        and out_buf.is_contiguous()
+                        and tuple(out_buf.shape) == (num_drives, self.total_rows)
+                    ):
+                        out_gpu = out_buf
+                    else:
+                        out_gpu = torch.empty((num_drives, self.total_rows), dtype=torch.bfloat16, device=x_gpu.device)
                     if self.is_cb10_family:
                         fn_k = rt.lib.t4_gpu_cb10_gemv_dev if num_drives <= 4 else rt.lib.t4_gpu_cb10_gemm_dev
                     else:
@@ -4691,6 +4734,7 @@ class HybridResidentCodebookChunkedLinear(nn.Module):
         bias: Optional[torch.Tensor] = None,
         *,
         codebook_bits: int = 0,
+        auto_promote_cb12: bool = False,
         max_shard_weights: int = MAX_SINGLE_CB12_WEIGHTS,
         backend: str = "auto",
         compile_threads: int = 0,
@@ -4704,6 +4748,7 @@ class HybridResidentCodebookChunkedLinear(nn.Module):
         self.prefill_cublas_threshold = int(prefill_cublas_threshold)
         rows_per_shard = max(8, ((int(max_shard_weights) // max(1, self.in_features)) // 8) * 8)
         shards: List[HybridResidentCodebookGroup] = []
+        shard_ranges: List[Tuple[int, int]] = []
         for r0 in range(0, self.out_features, rows_per_shard):
             r1 = min(self.out_features, r0 + rows_per_shard)
             w_s = weight_out_in[r0:r1].contiguous()
@@ -4713,6 +4758,7 @@ class HybridResidentCodebookChunkedLinear(nn.Module):
                     [w_s],
                     [b_s],
                     codebook_bits=codebook_bits,
+                    auto_promote_cb12=auto_promote_cb12,
                     backend=backend,
                     compile_threads=compile_threads,
                     release_cpu_plan_on_gpu=release_cpu_plan_on_gpu,
@@ -4720,10 +4766,24 @@ class HybridResidentCodebookChunkedLinear(nn.Module):
                     prefill_cublas_threshold=self.prefill_cublas_threshold,
                 )
             )
+            shard_ranges.append((r0, r1))
             del w_s
         self.shards = nn.ModuleList(shards)
+        self._shard_ranges: Tuple[Tuple[int, int], ...] = tuple(shard_ranges)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if x.is_cuda and len(self.shards) > 1:
+            lead_shape = x.shape[:-1]
+            num_drives = 1
+            for dim_sz in lead_shape:
+                num_drives *= int(dim_sz)
+            if num_drives == 1:
+                x_bf16 = (x if x.dtype == torch.bfloat16 else x.to(dtype=torch.bfloat16)).contiguous().view(1, self.in_features)
+                out_gpu = torch.empty((1, self.out_features), dtype=torch.bfloat16, device=x.device)
+                for (r0, r1), sh in zip(self._shard_ranges, self.shards):
+                    sh.forward_concat(x_bf16, out_buf=out_gpu[:, r0:r1])
+                res = out_gpu.view(*lead_shape, self.out_features)
+                return res if res.dtype == x.dtype else res.to(dtype=x.dtype)
         return torch.cat([sh.forward_concat(x) for sh in self.shards], dim=-1)
 
 
@@ -5001,6 +5061,7 @@ def patch_hybrid_gpu_llm(
     *,
     device: Optional[torch.device | str] = None,
     codebook_bits: int = 0,
+    auto_promote_cb12: bool = True,
     compress_embeddings: bool = True,
     fuse_swiglu_mlp: bool = True,
     fold_rmsnorm: bool = True,
@@ -5046,7 +5107,10 @@ def patch_hybrid_gpu_llm(
          Evaluates 2D block-circulant frequency operators (`+ U_r V_r^T` outlier residual when needed) on
          square `o_proj` layers gated strictly by held-out cross-entropy NLL (`<= bccb_max_nll_delta`).
     """
-    from _hybrid_autostreamer import auto_settle_and_attach_hybrid_streamer
+    from _hybrid_autostreamer import (
+        auto_settle_and_attach_hybrid_streamer,
+        compute_vram_residency_budget,
+    )
     from _hybrid_bccb import Factored2DBccbOutlierLinear
     from _hybrid_cudagraph import install_hybrid_fast_generate
     from _hybrid_embed_head import (
@@ -5082,8 +5146,41 @@ def patch_hybrid_gpu_llm(
                 seen_embed_ptrs.add(ptr)
                 embed_bytes += int(mod.weight.numel() * 2)
 
+    seen_unique_param_ptrs: set[int] = set()
+    raw_unique_bf16_est_bytes = 0
+    for p in model.parameters():
+        p_ptr = int(p.data_ptr())
+        if p_ptr not in seen_unique_param_ptrs:
+            seen_unique_param_ptrs.add(p_ptr)
+            raw_unique_bf16_est_bytes += int(p.numel() * 2)
+
+    allow_cb12_promo = False
+    if int(codebook_bits) == 0 and auto_promote_cb12 and raw_unique_bf16_est_bytes > 0:
+        est_cb12_bytes = int(raw_unique_bf16_est_bytes * 0.77)
+        if target_cuda_idx is not None:
+            cfg_obj = getattr(model, "config", None)
+            cfg_h = getattr(cfg_obj, "hidden_size", None) if cfg_obj is not None else None
+            cfg_l = getattr(cfg_obj, "num_hidden_layers", None) if cfg_obj is not None else None
+            cfg_kvh = getattr(cfg_obj, "num_key_value_heads", None) if cfg_obj is not None else None
+            cfg_ah = getattr(cfg_obj, "num_attention_heads", None) if cfg_obj is not None else None
+            cfg_hd = getattr(cfg_obj, "head_dim", None) if cfg_obj is not None else None
+            if cfg_hd is None and isinstance(cfg_h, int) and isinstance(cfg_ah, int) and cfg_ah > 0:
+                cfg_hd = cfg_h // cfg_ah
+            pre_budget = compute_vram_residency_budget(
+                dev_idx=target_cuda_idx,
+                max_vram_bytes=max_vram_bytes,
+                hidden_size=cfg_h if isinstance(cfg_h, int) else None,
+                num_layers=cfg_l if isinstance(cfg_l, int) else None,
+                num_kv_heads=cfg_kvh if isinstance(cfg_kvh, int) else None,
+                head_dim=cfg_hd if isinstance(cfg_hd, int) else None,
+            )
+            allow_cb12_promo = est_cb12_bytes <= int(pre_budget.usable_weight_and_ring_budget_bytes)
+        else:
+            allow_cb12_promo = (max_vram_bytes is None) or (est_cb12_bytes <= int(max_vram_bytes))
+
     stats: Dict[str, Any] = {
         "codebook_bits_requested": int(codebook_bits),
+        "auto_cb12_speed_promotion_active": bool(allow_cb12_promo),
         "prefill_cublas_threshold": int(prefill_cublas_threshold),
         "linear_layers_patched": 0,
         "total_codebook_groups_created": 0,
@@ -5252,10 +5349,34 @@ def patch_hybrid_gpu_llm(
                         mod.input_layernorm = UnitRMSNorm(d_in, eps=norm_info[1])
                         stats["folded_rmsnorms"] += 1
                         del g_f64
+            elif (
+                in_norm is not None
+                and attn is not None
+                and hasattr(attn, "qkv_proj")
+                and not any(hasattr(attn, k) for k in ("q_proj", "k_proj", "v_proj"))
+            ):
+                qkv_mod = getattr(attn, "qkv_proj")
+                qkv_sp = _extract_linear_or_conv1d(qkv_mod)
+                if qkv_sp is not None:
+                    d_in = qkv_sp[0]
+                    norm_info = _is_foldable_rmsnorm(in_norm, d_in)
+                    if norm_info is not None:
+                        g_f64 = norm_info[0].detach().to(device="cpu", dtype=torch.float64)
+                        w_folded = (
+                            qkv_sp[2].detach().to(device="cpu", dtype=torch.float64) * g_f64.unsqueeze(0)
+                        ).to(dtype=torch.bfloat16)
+                        if qkv_sp[4]:
+                            qkv_mod.weight = nn.Parameter(w_folded.t().contiguous(), requires_grad=False)
+                        else:
+                            qkv_mod.weight = nn.Parameter(w_folded.contiguous(), requires_grad=False)
+                        mod.input_layernorm = UnitRMSNorm(d_in, eps=norm_info[1])
+                        stats["folded_rmsnorms"] += 1
+                        del g_f64
 
             post_norm = getattr(mod, "post_attention_layernorm", None)
             mlp = getattr(mod, "mlp", None)
             if post_norm is not None and mlp is not None:
+                folded_post = False
                 for mlp_pair in (("gate_proj", "up_proj"), ("w1", "w3")):
                     if all(hasattr(mlp, k) for k in mlp_pair):
                         sp0 = _extract_linear_or_conv1d(getattr(mlp, mlp_pair[0]))
@@ -5276,8 +5397,31 @@ def patch_hybrid_gpu_llm(
                                         proj_mod.weight = nn.Parameter(w_folded.contiguous(), requires_grad=False)
                                 mod.post_attention_layernorm = UnitRMSNorm(d_in, eps=norm_info[1])
                                 stats["folded_rmsnorms"] += 1
+                                folded_post = True
                                 del g_f64
                         break
+                if (
+                    not folded_post
+                    and hasattr(mlp, "gate_up_proj")
+                    and not any(hasattr(mlp, k) for k in ("gate_proj", "up_proj", "w1", "w3"))
+                ):
+                    gu_mod = getattr(mlp, "gate_up_proj")
+                    gu_sp = _extract_linear_or_conv1d(gu_mod)
+                    if gu_sp is not None:
+                        d_in = gu_sp[0]
+                        norm_info = _is_foldable_rmsnorm(post_norm, d_in)
+                        if norm_info is not None:
+                            g_f64 = norm_info[0].detach().to(device="cpu", dtype=torch.float64)
+                            w_folded = (
+                                gu_sp[2].detach().to(device="cpu", dtype=torch.float64) * g_f64.unsqueeze(0)
+                            ).to(dtype=torch.bfloat16)
+                            if gu_sp[4]:
+                                gu_mod.weight = nn.Parameter(w_folded.t().contiguous(), requires_grad=False)
+                            else:
+                                gu_mod.weight = nn.Parameter(w_folded.contiguous(), requires_grad=False)
+                            mod.post_attention_layernorm = UnitRMSNorm(d_in, eps=norm_info[1])
+                            stats["folded_rmsnorms"] += 1
+                            del g_f64
 
     eff_backend = "cuda" if target_cuda_idx is not None else "auto"
 
@@ -5295,6 +5439,7 @@ def patch_hybrid_gpu_llm(
             max_single_weights=max_single_cb12_weights,
             prefill_cublas_threshold=prefill_cublas_threshold,
             codebook_bits=codebook_bits,
+            auto_promote_cb12=allow_cb12_promo,
         )
         if target_cuda_idx is not None:
             # Mark compressed embed/head shards for CUDA execution after settlement uploads them
@@ -5395,6 +5540,7 @@ def patch_hybrid_gpu_llm(
                 [sp_g[2], sp_u[2]],
                 [sp_g[3], sp_u[3]],
                 codebook_bits=codebook_bits,
+                auto_promote_cb12=allow_cb12_promo,
                 backend=eff_backend,
                 compile_threads=compile_threads,
                 release_cpu_plan_on_gpu=False,
@@ -5409,6 +5555,7 @@ def patch_hybrid_gpu_llm(
                     sp_d[2],
                     sp_d[3],
                     codebook_bits=codebook_bits,
+                    auto_promote_cb12=allow_cb12_promo,
                     max_shard_weights=max_single_cb12_weights,
                     backend=eff_backend,
                     compile_threads=compile_threads,
@@ -5424,6 +5571,7 @@ def patch_hybrid_gpu_llm(
                     [sp_d[2]],
                     [sp_d[3]],
                     codebook_bits=codebook_bits,
+                    auto_promote_cb12=allow_cb12_promo,
                     backend=eff_backend,
                     compile_threads=compile_threads,
                     release_cpu_plan_on_gpu=False,
@@ -5436,6 +5584,109 @@ def patch_hybrid_gpu_llm(
             stats["linear_layers_patched"] += 3
             stats["fused_swiglu_mlp_blocks"] += 1
             return HybridFusedSwiGLUMLP(gu_grp, d_mod)
+
+        # Also support pre-concatenated `[Gate; Up]` SwiGLU MLPs (e.g., Microsoft Phi-3 / Phi-3.5 `gate_up_proj` + `down_proj`)
+        if all(hasattr(mlp_mod, k) for k in ("gate_up_proj", "down_proj")):
+            child_names = {nm for nm, _ in mlp_mod.named_children()}
+            extra_children = child_names - {"gate_up_proj", "down_proj", "act_fn", "act", "activation_fn"}
+            if not extra_children:
+                act_obj = (
+                    getattr(mlp_mod, "act_fn", None)
+                    or getattr(mlp_mod, "act", None)
+                    or getattr(mlp_mod, "activation_fn", None)
+                )
+                act_cls = type(act_obj).__name__.lower() if act_obj is not None else ""
+                if act_obj is not None and (isinstance(act_obj, nn.SiLU) or "silu" in act_cls):
+                    gu_orig = getattr(mlp_mod, "gate_up_proj")
+                    d_orig = getattr(mlp_mod, "down_proj")
+                    sp_gu = _extract_linear_or_conv1d(gu_orig)
+                    sp_d = _extract_linear_or_conv1d(d_orig)
+                    if (
+                        sp_gu is not None
+                        and sp_d is not None
+                        and sp_gu[1] == 2 * sp_d[0]
+                        and sp_d[1] == sp_gu[0]
+                        and (sp_gu[0] * sp_gu[1]) <= max_single_cb12_weights
+                    ):
+                        inter_sz = sp_d[0]
+                        w_gu_cpu = sp_gu[2].detach().to(device="cpu", dtype=torch.bfloat16)
+                        w_gate = w_gu_cpu[:inter_sz].contiguous()
+                        w_up = w_gu_cpu[inter_sz:].contiguous()
+                        del w_gu_cpu
+                        if sp_gu[3] is not None:
+                            b_gu_cpu = sp_gu[3].detach().to(device="cpu", dtype=torch.bfloat16)
+                            b_gate: Optional[torch.Tensor] = b_gu_cpu[:inter_sz].contiguous()
+                            b_up: Optional[torch.Tensor] = b_gu_cpu[inter_sz:].contiguous()
+                            del b_gu_cpu
+                        else:
+                            b_gate = None
+                            b_up = None
+                        w_d_cpu = sp_d[2].detach().to(device="cpu", dtype=torch.bfloat16).contiguous()
+                        b_d_cpu = (
+                            sp_d[3].detach().to(device="cpu", dtype=torch.bfloat16).contiguous()
+                            if sp_d[3] is not None
+                            else None
+                        )
+                        del sp_gu, sp_d
+                        if free_original_weights:
+                            for raw_m in (gu_orig, d_orig):
+                                rw = getattr(raw_m, "weight", None)
+                                if isinstance(rw, torch.Tensor):
+                                    raw_m.weight = nn.Parameter(
+                                        torch.empty((0,), dtype=rw.dtype, device="cpu"),
+                                        requires_grad=False,
+                                    )
+
+                        gu_grp = HybridResidentCodebookGroup(
+                            [w_gate, w_up],
+                            [b_gate, b_up],
+                            codebook_bits=codebook_bits,
+                            auto_promote_cb12=allow_cb12_promo,
+                            backend=eff_backend,
+                            compile_threads=compile_threads,
+                            release_cpu_plan_on_gpu=False,
+                            preload_cuda_device=None,
+                            prefill_cublas_threshold=prefill_cublas_threshold,
+                        )
+                        del w_gate, w_up
+                        _record_cb_group(gu_grp, 2, [b_gate, b_up])
+
+                        num_d_w = inter_sz * gu_grp.in_features
+                        if num_d_w > max_single_cb12_weights:
+                            d_mod = HybridResidentCodebookChunkedLinear(
+                                w_d_cpu,
+                                b_d_cpu,
+                                codebook_bits=codebook_bits,
+                                auto_promote_cb12=allow_cb12_promo,
+                                max_shard_weights=max_single_cb12_weights,
+                                backend=eff_backend,
+                                compile_threads=compile_threads,
+                                release_cpu_plan_on_gpu=False,
+                                preload_cuda_device=None,
+                                prefill_cublas_threshold=prefill_cublas_threshold,
+                            )
+                            for sh in d_mod.shards:
+                                assert isinstance(sh, HybridResidentCodebookGroup)
+                                _record_cb_group(sh, 1, [b_d_cpu])
+                        else:
+                            d_grp = HybridResidentCodebookGroup(
+                                [w_d_cpu],
+                                [b_d_cpu],
+                                codebook_bits=codebook_bits,
+                                auto_promote_cb12=allow_cb12_promo,
+                                backend=eff_backend,
+                                compile_threads=compile_threads,
+                                release_cpu_plan_on_gpu=False,
+                                preload_cuda_device=None,
+                                prefill_cublas_threshold=prefill_cublas_threshold,
+                            )
+                            _record_cb_group(d_grp, 1, [b_d_cpu])
+                            d_mod = HybridResidentCodebookProxy(d_grp, 0, hold_group=True)
+                        del w_d_cpu
+
+                        stats["linear_layers_patched"] += 2
+                        stats["fused_swiglu_mlp_blocks"] += 1
+                        return HybridFusedSwiGLUMLP(gu_grp, d_mod)
         return None
 
     def _patch_cb12_recursive(parent: nn.Module) -> None:
@@ -5468,6 +5719,7 @@ def patch_hybrid_gpu_llm(
                                 weights,
                                 biases,
                                 codebook_bits=codebook_bits,
+                                auto_promote_cb12=allow_cb12_promo,
                                 backend=eff_backend,
                                 compile_threads=compile_threads,
                                 release_cpu_plan_on_gpu=False,
@@ -5521,11 +5773,17 @@ def patch_hybrid_gpu_llm(
                     continue
 
                 num_w = in_f * out_f
+                if free_original_weights and isinstance(raw_w_param, torch.Tensor):
+                    child.weight = nn.Parameter(
+                        torch.empty((0,), dtype=raw_w_param.dtype, device="cpu"),
+                        requires_grad=False,
+                    )
                 if num_w > max_single_cb12_weights:
                     chunked = HybridResidentCodebookChunkedLinear(
                         w_out_in,
                         bias_t,
                         codebook_bits=codebook_bits,
+                        auto_promote_cb12=allow_cb12_promo,
                         max_shard_weights=max_single_cb12_weights,
                         backend=eff_backend,
                         compile_threads=compile_threads,
@@ -5543,6 +5801,7 @@ def patch_hybrid_gpu_llm(
                         [w_out_in],
                         [bias_t],
                         codebook_bits=codebook_bits,
+                        auto_promote_cb12=allow_cb12_promo,
                         backend=eff_backend,
                         compile_threads=compile_threads,
                         release_cpu_plan_on_gpu=False,
@@ -5553,7 +5812,7 @@ def patch_hybrid_gpu_llm(
                     stats["linear_layers_patched"] += 1
                     _record_cb_group(grp, 1, [bias_t])
                 del spec, w_out_in, child
-                if free_original_weights and (stats["cb12_groups_created"] % 16 == 0):
+                if free_original_weights and (stats["total_codebook_groups_created"] % 16 == 0):
                     gc.collect()
             else:
                 _patch_cb12_recursive(child)

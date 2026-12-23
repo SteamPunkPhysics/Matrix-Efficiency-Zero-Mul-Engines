@@ -4144,7 +4144,9 @@ T4_API int32_t t4_gpu_cb12_gemv_dev(
         return st;
     }
     CUstream stream = (CUstream)(uintptr_t)stream_handle;
-    uint32_t rows_per_cta = (num_drives == 1u) ? ((gp->m_rows >= 3072u) ? 32u : 16u) : 8u;
+    uint32_t rows_per_cta = (num_drives == 1u)
+        ? ((gp->m_rows >= 16384u) ? 32u : ((gp->m_rows > 4096u) ? 16u : 8u))
+        : 8u;
     uint32_t grid_x = (gp->m_rows + rows_per_cta - 1u) / rows_per_cta;
     if (grid_x == 0u) grid_x = 1u;
 
@@ -5319,7 +5321,9 @@ T4_API int32_t t4_gpu_cb12_stream_gemv_dev(
         return wrc;
     }
 
-    uint32_t rows_per_cta = (num_drives == 1u) ? ((sp->m_rows >= 3072u) ? 32u : 16u) : 8u;
+    uint32_t rows_per_cta = (num_drives == 1u)
+        ? ((sp->m_rows >= 16384u) ? 32u : ((sp->m_rows > 4096u) ? 16u : 8u))
+        : 8u;
     uint32_t grid_x = (sp->m_rows + rows_per_cta - 1u) / rows_per_cta;
     if (grid_x == 0u) grid_x = 1u;
 
@@ -5656,7 +5660,9 @@ static int32_t launch_cb_linear_raw_locked(
     CUresult cr;
     if (num_drives <= 4u) {
         if (scheme_bits == 12u) {
-            uint32_t rows_per_cta = (num_drives == 1u) ? ((m_rows >= 3072u) ? 32u : 16u) : 8u;
+            uint32_t rows_per_cta = (num_drives == 1u)
+                ? ((m_rows >= 16384u) ? 32u : ((m_rows > 4096u) ? 16u : 8u))
+                : 8u;
             uint32_t grid_x = (m_rows + rows_per_cta - 1u) / rows_per_cta;
             if (grid_x == 0u) grid_x = 1u;
             void *kargs[13] = {
@@ -5669,7 +5675,7 @@ static int32_t launch_cb_linear_raw_locked(
             );
         } else {
             uint32_t rows_per_cta = (num_drives == 1u)
-                ? ((m_rows >= 8192u) ? 32u : ((m_rows >= 3072u) ? 16u : 8u))
+                ? ((m_rows >= 16384u) ? 32u : ((m_rows > 4096u) ? 16u : 8u))
                 : ((m_rows >= 8192u) ? 16u : 8u);
             uint32_t grid_x = (m_rows + rows_per_cta - 1u) / rows_per_cta;
             if (grid_x == 0u) grid_x = 1u;

@@ -252,44 +252,79 @@ fn dot8_f32(
 }
 
 #[inline(always)]
-unsafe fn finish_cb10_row_nd(
+unsafe fn accum_cb10_tail_1d(
     tail_row_ptr: *const u32,
     tail_col_ptr: *const u8,
     tail_val_u16: *const u16,
     tail_cols_is_u16: u32,
-    bias_u16: *const u16,
-    has_bias: u32,
+    x_bf16: *const u16,
+    r: usize,
+    lane: usize,
+) -> f32 {
+    let tbeg = (*tail_row_ptr.add(r)) as usize;
+    let tend = (*tail_row_ptr.add(r + 1)) as usize;
+    let mut t_acc = 0.0f32;
+    let mut idx = tbeg + lane;
+    while idx < tend {
+        let col = read_tail_col(tail_col_ptr, tail_cols_is_u16, idx);
+        let tv = bf16_bits_to_f32(*tail_val_u16.add(idx));
+        t_acc += tv * bf16_bits_to_f32(*x_bf16.add(col));
+        idx += 32;
+    }
+    t_acc
+}
+
+#[inline(always)]
+unsafe fn accum_cb10_tail_nd(
+    tail_row_ptr: *const u32,
+    tail_col_ptr: *const u8,
+    tail_val_u16: *const u16,
+    tail_cols_is_u16: u32,
     x_d0: *const u16,
     x_d1: *const u16,
     x_d2: *const u16,
     x_d3: *const u16,
+    num_drives: u32,
+    r: usize,
+    lane: usize,
+    v0: &mut f32,
+    v1: &mut f32,
+    v2: &mut f32,
+    v3: &mut f32,
+) {
+    let tbeg = (*tail_row_ptr.add(r)) as usize;
+    let tend = (*tail_row_ptr.add(r + 1)) as usize;
+    let mut idx = tbeg + lane;
+    while idx < tend {
+        let col = read_tail_col(tail_col_ptr, tail_cols_is_u16, idx);
+        let tv = bf16_bits_to_f32(*tail_val_u16.add(idx));
+        *v0 += tv * bf16_bits_to_f32(*x_d0.add(col));
+        if num_drives >= 2 {
+            *v1 += tv * bf16_bits_to_f32(*x_d1.add(col));
+        }
+        if num_drives >= 3 {
+            *v2 += tv * bf16_bits_to_f32(*x_d2.add(col));
+        }
+        if num_drives >= 4 {
+            *v3 += tv * bf16_bits_to_f32(*x_d3.add(col));
+        }
+        idx += 32;
+    }
+}
+
+#[inline(always)]
+unsafe fn write_cb10_row_nd(
+    bias_u16: *const u16,
+    has_bias: u32,
     out_bf16: *mut u16,
     m_us: usize,
     num_drives: u32,
     r: usize,
-    mut v0: f32,
-    mut v1: f32,
-    mut v2: f32,
-    mut v3: f32,
+    v0: f32,
+    v1: f32,
+    v2: f32,
+    v3: f32,
 ) {
-    let tbeg = (*tail_row_ptr.add(r)) as usize;
-    let tend = (*tail_row_ptr.add(r + 1)) as usize;
-    let mut idx = tbeg;
-    while idx < tend {
-        let col = read_tail_col(tail_col_ptr, tail_cols_is_u16, idx);
-        let tv = bf16_bits_to_f32(*tail_val_u16.add(idx));
-        v0 += tv * bf16_bits_to_f32(*x_d0.add(col));
-        if num_drives >= 2 {
-            v1 += tv * bf16_bits_to_f32(*x_d1.add(col));
-        }
-        if num_drives >= 3 {
-            v2 += tv * bf16_bits_to_f32(*x_d2.add(col));
-        }
-        if num_drives >= 4 {
-            v3 += tv * bf16_bits_to_f32(*x_d3.add(col));
-        }
-        idx += 1;
-    }
     let bv = if has_bias != 0 && !bias_u16.is_null() {
         bf16_bits_to_f32(*bias_u16.add(r))
     } else {
@@ -352,9 +387,9 @@ pub unsafe extern "ptx-kernel" fn cb10_gemv_bf16_ptx(
     let row_stride = ns_us * step_words;
 
     if num_drives == 1 {
-        let rows_per_warp: usize = if m_rows >= 8192 {
+        let rows_per_warp: usize = if m_rows >= 16384 {
             4
-        } else if m_rows >= 3072 {
+        } else if m_rows > 4096 {
             2
         } else {
             1
@@ -401,37 +436,39 @@ pub unsafe extern "ptx-kernel" fn cb10_gemv_bf16_ptx(
             s += 1;
         }
 
+        acc0 += accum_cb10_tail_1d(
+            tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16, x_bf16, row_base, lane,
+        );
         acc0 = warp_reduce_sum_f32_ptx(acc0);
-        if r1_valid { acc1 = warp_reduce_sum_f32_ptx(acc1); }
-        if r2_valid { acc2 = warp_reduce_sum_f32_ptx(acc2); }
-        if r3_valid { acc3 = warp_reduce_sum_f32_ptx(acc3); }
+        if r1_valid {
+            acc1 += accum_cb10_tail_1d(
+                tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16, x_bf16, row_base + 1, lane,
+            );
+            acc1 = warp_reduce_sum_f32_ptx(acc1);
+        }
+        if r2_valid {
+            acc2 += accum_cb10_tail_1d(
+                tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16, x_bf16, row_base + 2, lane,
+            );
+            acc2 = warp_reduce_sum_f32_ptx(acc2);
+        }
+        if r3_valid {
+            acc3 += accum_cb10_tail_1d(
+                tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16, x_bf16, row_base + 3, lane,
+            );
+            acc3 = warp_reduce_sum_f32_ptx(acc3);
+        }
 
         if lane == 0 {
-            finish_cb10_row_nd(
-                tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
-                bias_u16, has_bias, x_bf16, x_bf16, x_bf16, x_bf16, out_bf16,
-                m_us, 1, row_base, acc0, 0.0, 0.0, 0.0,
-            );
+            write_cb10_row_nd(bias_u16, has_bias, out_bf16, m_us, 1, row_base, acc0, 0.0, 0.0, 0.0);
             if r1_valid {
-                finish_cb10_row_nd(
-                    tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
-                    bias_u16, has_bias, x_bf16, x_bf16, x_bf16, x_bf16, out_bf16,
-                    m_us, 1, row_base + 1, acc1, 0.0, 0.0, 0.0,
-                );
+                write_cb10_row_nd(bias_u16, has_bias, out_bf16, m_us, 1, row_base + 1, acc1, 0.0, 0.0, 0.0);
             }
             if r2_valid {
-                finish_cb10_row_nd(
-                    tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
-                    bias_u16, has_bias, x_bf16, x_bf16, x_bf16, x_bf16, out_bf16,
-                    m_us, 1, row_base + 2, acc2, 0.0, 0.0, 0.0,
-                );
+                write_cb10_row_nd(bias_u16, has_bias, out_bf16, m_us, 1, row_base + 2, acc2, 0.0, 0.0, 0.0);
             }
             if r3_valid {
-                finish_cb10_row_nd(
-                    tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
-                    bias_u16, has_bias, x_bf16, x_bf16, x_bf16, x_bf16, out_bf16,
-                    m_us, 1, row_base + 3, acc3, 0.0, 0.0, 0.0,
-                );
+                write_cb10_row_nd(bias_u16, has_bias, out_bf16, m_us, 1, row_base + 3, acc3, 0.0, 0.0, 0.0);
             }
         }
         return;
@@ -489,12 +526,22 @@ pub unsafe extern "ptx-kernel" fn cb10_gemv_bf16_ptx(
         s += 1;
     }
 
+    accum_cb10_tail_nd(
+        tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
+        x_d0, x_d1, x_d2, x_d3, num_drives, row_base, lane,
+        &mut r0d0, &mut r0d1, &mut r0d2, &mut r0d3,
+    );
     r0d0 = warp_reduce_sum_f32_ptx(r0d0);
     r0d1 = warp_reduce_sum_f32_ptx(r0d1);
     if num_drives >= 3 { r0d2 = warp_reduce_sum_f32_ptx(r0d2); }
     if num_drives >= 4 { r0d3 = warp_reduce_sum_f32_ptx(r0d3); }
 
     if r1_valid {
+        accum_cb10_tail_nd(
+            tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
+            x_d0, x_d1, x_d2, x_d3, num_drives, row_base + 1, lane,
+            &mut r1d0, &mut r1d1, &mut r1d2, &mut r1d3,
+        );
         r1d0 = warp_reduce_sum_f32_ptx(r1d0);
         r1d1 = warp_reduce_sum_f32_ptx(r1d1);
         if num_drives >= 3 { r1d2 = warp_reduce_sum_f32_ptx(r1d2); }
@@ -502,75 +549,32 @@ pub unsafe extern "ptx-kernel" fn cb10_gemv_bf16_ptx(
     }
 
     if lane == 0 {
-        finish_cb10_row_nd(
-            tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
-            bias_u16, has_bias, x_d0, x_d1, x_d2, x_d3, out_bf16,
-            m_us, num_drives, row_base, r0d0, r0d1, r0d2, r0d3,
-        );
+        write_cb10_row_nd(bias_u16, has_bias, out_bf16, m_us, num_drives, row_base, r0d0, r0d1, r0d2, r0d3);
         if r1_valid {
-            finish_cb10_row_nd(
-                tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
-                bias_u16, has_bias, x_d0, x_d1, x_d2, x_d3, out_bf16,
-                m_us, num_drives, row_base + 1, r1d0, r1d1, r1d2, r1d3,
-            );
+            write_cb10_row_nd(bias_u16, has_bias, out_bf16, m_us, num_drives, row_base + 1, r1d0, r1d1, r1d2, r1d3);
         }
     }
 }
 
 #[inline(always)]
-unsafe fn finish_cb10_gated_pair(
-    tail_row_ptr: *const u32,
-    tail_col_ptr: *const u8,
-    tail_val_u16: *const u16,
-    tail_cols_is_u16: u32,
+unsafe fn write_gated_pair_nd(
     bias_u16: *const u16,
     has_bias: u32,
-    x_d0: *const u16,
-    x_d1: *const u16,
-    x_d2: *const u16,
-    x_d3: *const u16,
     out_bf16: *mut u16,
     inter_us: usize,
     num_drives: u32,
     ch: usize,
-    mut gd0: f32,
-    mut gd1: f32,
-    mut gd2: f32,
-    mut gd3: f32,
-    mut ud0: f32,
-    mut ud1: f32,
-    mut ud2: f32,
-    mut ud3: f32,
+    gd0: f32,
+    gd1: f32,
+    gd2: f32,
+    gd3: f32,
+    ud0: f32,
+    ud1: f32,
+    ud2: f32,
+    ud3: f32,
 ) {
     let g_row = ch;
     let u_row = inter_us + ch;
-
-    let g_beg = (*tail_row_ptr.add(g_row)) as usize;
-    let g_end = (*tail_row_ptr.add(g_row + 1)) as usize;
-    let mut idx = g_beg;
-    while idx < g_end {
-        let col = read_tail_col(tail_col_ptr, tail_cols_is_u16, idx);
-        let tv = bf16_bits_to_f32(*tail_val_u16.add(idx));
-        gd0 += tv * bf16_bits_to_f32(*x_d0.add(col));
-        if num_drives >= 2 { gd1 += tv * bf16_bits_to_f32(*x_d1.add(col)); }
-        if num_drives >= 3 { gd2 += tv * bf16_bits_to_f32(*x_d2.add(col)); }
-        if num_drives >= 4 { gd3 += tv * bf16_bits_to_f32(*x_d3.add(col)); }
-        idx += 1;
-    }
-
-    let u_beg = (*tail_row_ptr.add(u_row)) as usize;
-    let u_end = (*tail_row_ptr.add(u_row + 1)) as usize;
-    let mut uidx = u_beg;
-    while uidx < u_end {
-        let col = read_tail_col(tail_col_ptr, tail_cols_is_u16, uidx);
-        let tv = bf16_bits_to_f32(*tail_val_u16.add(uidx));
-        ud0 += tv * bf16_bits_to_f32(*x_d0.add(col));
-        if num_drives >= 2 { ud1 += tv * bf16_bits_to_f32(*x_d1.add(col)); }
-        if num_drives >= 3 { ud2 += tv * bf16_bits_to_f32(*x_d2.add(col)); }
-        if num_drives >= 4 { ud3 += tv * bf16_bits_to_f32(*x_d3.add(col)); }
-        uidx += 1;
-    }
-
     let (gb, ub) = if has_bias != 0 && !bias_u16.is_null() {
         (bf16_bits_to_f32(*bias_u16.add(g_row)), bf16_bits_to_f32(*bias_u16.add(u_row)))
     } else {
@@ -676,25 +680,31 @@ pub unsafe extern "ptx-kernel" fn cb10_gated_mlp_gemv_bf16_ptx(
             s += 1;
         }
 
+        g0 += accum_cb10_tail_1d(tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16, x_bf16, ch0, lane);
+        u0 += accum_cb10_tail_1d(
+            tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16, x_bf16, inter_us + ch0, lane,
+        );
         g0 = warp_reduce_sum_f32_ptx(g0);
         u0 = warp_reduce_sum_f32_ptx(u0);
         if ch1_valid {
+            g1 += accum_cb10_tail_1d(
+                tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16, x_bf16, ch0 + 1, lane,
+            );
+            u1 += accum_cb10_tail_1d(
+                tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16, x_bf16, inter_us + ch0 + 1, lane,
+            );
             g1 = warp_reduce_sum_f32_ptx(g1);
             u1 = warp_reduce_sum_f32_ptx(u1);
         }
 
         if lane == 0 {
-            finish_cb10_gated_pair(
-                tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
-                bias_u16, has_bias, x_bf16, x_bf16, x_bf16, x_bf16, out_bf16,
-                inter_us, 1, ch0,
+            write_gated_pair_nd(
+                bias_u16, has_bias, out_bf16, inter_us, 1, ch0,
                 g0, 0.0, 0.0, 0.0, u0, 0.0, 0.0, 0.0,
             );
             if ch1_valid {
-                finish_cb10_gated_pair(
-                    tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
-                    bias_u16, has_bias, x_bf16, x_bf16, x_bf16, x_bf16, out_bf16,
-                    inter_us, 1, ch0 + 1,
+                write_gated_pair_nd(
+                    bias_u16, has_bias, out_bf16, inter_us, 1, ch0 + 1,
                     g1, 0.0, 0.0, 0.0, u1, 0.0, 0.0, 0.0,
                 );
             }
@@ -747,6 +757,17 @@ pub unsafe extern "ptx-kernel" fn cb10_gated_mlp_gemv_bf16_ptx(
         s += 1;
     }
 
+    accum_cb10_tail_nd(
+        tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
+        x_d0, x_d1, x_d2, x_d3, num_drives, ch, lane,
+        &mut gd0, &mut gd1, &mut gd2, &mut gd3,
+    );
+    accum_cb10_tail_nd(
+        tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
+        x_d0, x_d1, x_d2, x_d3, num_drives, inter_us + ch, lane,
+        &mut ud0, &mut ud1, &mut ud2, &mut ud3,
+    );
+
     gd0 = warp_reduce_sum_f32_ptx(gd0);
     ud0 = warp_reduce_sum_f32_ptx(ud0);
     gd1 = warp_reduce_sum_f32_ptx(gd1);
@@ -755,83 +776,63 @@ pub unsafe extern "ptx-kernel" fn cb10_gated_mlp_gemv_bf16_ptx(
     if num_drives >= 4 { gd3 = warp_reduce_sum_f32_ptx(gd3); ud3 = warp_reduce_sum_f32_ptx(ud3); }
 
     if lane == 0 {
-        finish_cb10_gated_pair(
-            tail_row_ptr, tail_col_ptr, tail_val_u16, tail_cols_is_u16,
-            bias_u16, has_bias, x_d0, x_d1, x_d2, x_d3, out_bf16,
-            inter_us, num_drives, ch,
+        write_gated_pair_nd(
+            bias_u16, has_bias, out_bf16, inter_us, num_drives, ch,
             gd0, gd1, gd2, gd3, ud0, ud1, ud2, ud3,
         );
     }
 }
 
 #[inline(always)]
-unsafe fn finish_cb12_gated_pair(
+unsafe fn accum_cb12_gmlp_tail_1d(
     tail_row_ptr: *const u32,
     tail_col_u32: *const u32,
     tail_val_u16: *const u16,
-    bias_u16: *const u16,
-    has_bias: u32,
+    x_bf16: *const u16,
+    r: usize,
+    lane: usize,
+) -> f32 {
+    let tbeg = (*tail_row_ptr.add(r)) as usize;
+    let tend = (*tail_row_ptr.add(r + 1)) as usize;
+    let mut t_acc = 0.0f32;
+    let mut idx = tbeg + lane;
+    while idx < tend {
+        let col = (*tail_col_u32.add(idx)) as usize;
+        let tv = bf16_bits_to_f32(*tail_val_u16.add(idx));
+        t_acc += tv * bf16_bits_to_f32(*x_bf16.add(col));
+        idx += 32;
+    }
+    t_acc
+}
+
+#[inline(always)]
+unsafe fn accum_cb12_gmlp_tail_nd(
+    tail_row_ptr: *const u32,
+    tail_col_u32: *const u32,
+    tail_val_u16: *const u16,
     x_d0: *const u16,
     x_d1: *const u16,
     x_d2: *const u16,
     x_d3: *const u16,
-    out_bf16: *mut u16,
-    inter_us: usize,
     num_drives: u32,
-    ch: usize,
-    mut gd0: f32,
-    mut gd1: f32,
-    mut gd2: f32,
-    mut gd3: f32,
-    mut ud0: f32,
-    mut ud1: f32,
-    mut ud2: f32,
-    mut ud3: f32,
+    r: usize,
+    lane: usize,
+    v0: &mut f32,
+    v1: &mut f32,
+    v2: &mut f32,
+    v3: &mut f32,
 ) {
-    let g_row = ch;
-    let u_row = inter_us + ch;
-
-    let g_beg = (*tail_row_ptr.add(g_row)) as usize;
-    let g_end = (*tail_row_ptr.add(g_row + 1)) as usize;
-    let mut idx = g_beg;
-    while idx < g_end {
+    let tbeg = (*tail_row_ptr.add(r)) as usize;
+    let tend = (*tail_row_ptr.add(r + 1)) as usize;
+    let mut idx = tbeg + lane;
+    while idx < tend {
         let col = (*tail_col_u32.add(idx)) as usize;
         let tv = bf16_bits_to_f32(*tail_val_u16.add(idx));
-        gd0 += tv * bf16_bits_to_f32(*x_d0.add(col));
-        if num_drives >= 2 { gd1 += tv * bf16_bits_to_f32(*x_d1.add(col)); }
-        if num_drives >= 3 { gd2 += tv * bf16_bits_to_f32(*x_d2.add(col)); }
-        if num_drives >= 4 { gd3 += tv * bf16_bits_to_f32(*x_d3.add(col)); }
-        idx += 1;
-    }
-
-    let u_beg = (*tail_row_ptr.add(u_row)) as usize;
-    let u_end = (*tail_row_ptr.add(u_row + 1)) as usize;
-    let mut uidx = u_beg;
-    while uidx < u_end {
-        let col = (*tail_col_u32.add(uidx)) as usize;
-        let tv = bf16_bits_to_f32(*tail_val_u16.add(uidx));
-        ud0 += tv * bf16_bits_to_f32(*x_d0.add(col));
-        if num_drives >= 2 { ud1 += tv * bf16_bits_to_f32(*x_d1.add(col)); }
-        if num_drives >= 3 { ud2 += tv * bf16_bits_to_f32(*x_d2.add(col)); }
-        if num_drives >= 4 { ud3 += tv * bf16_bits_to_f32(*x_d3.add(col)); }
-        uidx += 1;
-    }
-
-    let (gb, ub) = if has_bias != 0 && !bias_u16.is_null() {
-        (bf16_bits_to_f32(*bias_u16.add(g_row)), bf16_bits_to_f32(*bias_u16.add(u_row)))
-    } else {
-        (0.0f32, 0.0f32)
-    };
-
-    *out_bf16.add(ch) = f32_to_bf16_rne_ptx(silu_mul_f32_ptx(gd0 + gb, ud0 + ub));
-    if num_drives >= 2 {
-        *out_bf16.add(inter_us + ch) = f32_to_bf16_rne_ptx(silu_mul_f32_ptx(gd1 + gb, ud1 + ub));
-    }
-    if num_drives >= 3 {
-        *out_bf16.add(2 * inter_us + ch) = f32_to_bf16_rne_ptx(silu_mul_f32_ptx(gd2 + gb, ud2 + ub));
-    }
-    if num_drives >= 4 {
-        *out_bf16.add(3 * inter_us + ch) = f32_to_bf16_rne_ptx(silu_mul_f32_ptx(gd3 + gb, ud3 + ub));
+        *v0 += tv * bf16_bits_to_f32(*x_d0.add(col));
+        if num_drives >= 2 { *v1 += tv * bf16_bits_to_f32(*x_d1.add(col)); }
+        if num_drives >= 3 { *v2 += tv * bf16_bits_to_f32(*x_d2.add(col)); }
+        if num_drives >= 4 { *v3 += tv * bf16_bits_to_f32(*x_d3.add(col)); }
+        idx += 32;
     }
 }
 
@@ -925,25 +926,25 @@ pub unsafe extern "ptx-kernel" fn cb12_gated_mlp_gemv_bf16_ptx(
             s += 1;
         }
 
+        g0 += accum_cb12_gmlp_tail_1d(tail_row_ptr, tail_col_u32, tail_val_u16, x_bf16, ch0, lane);
+        u0 += accum_cb12_gmlp_tail_1d(tail_row_ptr, tail_col_u32, tail_val_u16, x_bf16, inter_us + ch0, lane);
         g0 = warp_reduce_sum_f32_ptx(g0);
         u0 = warp_reduce_sum_f32_ptx(u0);
         if ch1_valid {
+            g1 += accum_cb12_gmlp_tail_1d(tail_row_ptr, tail_col_u32, tail_val_u16, x_bf16, ch0 + 1, lane);
+            u1 += accum_cb12_gmlp_tail_1d(tail_row_ptr, tail_col_u32, tail_val_u16, x_bf16, inter_us + ch0 + 1, lane);
             g1 = warp_reduce_sum_f32_ptx(g1);
             u1 = warp_reduce_sum_f32_ptx(u1);
         }
 
         if lane == 0 {
-            finish_cb12_gated_pair(
-                tail_row_ptr, tail_col_u32, tail_val_u16,
-                bias_u16, has_bias, x_bf16, x_bf16, x_bf16, x_bf16, out_bf16,
-                inter_us, 1, ch0,
+            write_gated_pair_nd(
+                bias_u16, has_bias, out_bf16, inter_us, 1, ch0,
                 g0, 0.0, 0.0, 0.0, u0, 0.0, 0.0, 0.0,
             );
             if ch1_valid {
-                finish_cb12_gated_pair(
-                    tail_row_ptr, tail_col_u32, tail_val_u16,
-                    bias_u16, has_bias, x_bf16, x_bf16, x_bf16, x_bf16, out_bf16,
-                    inter_us, 1, ch0 + 1,
+                write_gated_pair_nd(
+                    bias_u16, has_bias, out_bf16, inter_us, 1, ch0 + 1,
                     g1, 0.0, 0.0, 0.0, u1, 0.0, 0.0, 0.0,
                 );
             }
@@ -996,6 +997,17 @@ pub unsafe extern "ptx-kernel" fn cb12_gated_mlp_gemv_bf16_ptx(
         s += 1;
     }
 
+    accum_cb12_gmlp_tail_nd(
+        tail_row_ptr, tail_col_u32, tail_val_u16,
+        x_d0, x_d1, x_d2, x_d3, num_drives, ch, lane,
+        &mut gd0, &mut gd1, &mut gd2, &mut gd3,
+    );
+    accum_cb12_gmlp_tail_nd(
+        tail_row_ptr, tail_col_u32, tail_val_u16,
+        x_d0, x_d1, x_d2, x_d3, num_drives, inter_us + ch, lane,
+        &mut ud0, &mut ud1, &mut ud2, &mut ud3,
+    );
+
     gd0 = warp_reduce_sum_f32_ptx(gd0);
     ud0 = warp_reduce_sum_f32_ptx(ud0);
     gd1 = warp_reduce_sum_f32_ptx(gd1);
@@ -1004,10 +1016,8 @@ pub unsafe extern "ptx-kernel" fn cb12_gated_mlp_gemv_bf16_ptx(
     if num_drives >= 4 { gd3 = warp_reduce_sum_f32_ptx(gd3); ud3 = warp_reduce_sum_f32_ptx(ud3); }
 
     if lane == 0 {
-        finish_cb12_gated_pair(
-            tail_row_ptr, tail_col_u32, tail_val_u16,
-            bias_u16, has_bias, x_d0, x_d1, x_d2, x_d3, out_bf16,
-            inter_us, num_drives, ch,
+        write_gated_pair_nd(
+            bias_u16, has_bias, out_bf16, inter_us, num_drives, ch,
             gd0, gd1, gd2, gd3, ud0, ud1, ud2, ud3,
         );
     }

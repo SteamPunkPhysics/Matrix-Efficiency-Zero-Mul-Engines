@@ -2563,8 +2563,30 @@ unsafe fn load_x8_bf16_as_f32(
     }
 }
 
+#[inline(always)]
+unsafe fn accum_cb12_tail_1d(
+    tail_row_ptr: *const u32,
+    tail_col_u32: *const u32,
+    tail_val_u16: *const u16,
+    x_bf16: *const u16,
+    r: usize,
+    lane: usize,
+) -> f32 {
+    let tbeg = (*tail_row_ptr.add(r)) as usize;
+    let tend = (*tail_row_ptr.add(r + 1)) as usize;
+    let mut t_acc = 0.0f32;
+    let mut idx = tbeg + lane;
+    while idx < tend {
+        let col = (*tail_col_u32.add(idx)) as usize;
+        let tv = bf16_bits_to_f32(*tail_val_u16.add(idx));
+        t_acc += tv * bf16_bits_to_f32(*x_bf16.add(col));
+        idx += 32;
+    }
+    t_acc
+}
+
 /// Bandwidth-reduced `1.50 B/wt` `.shared`-SRAM 12-bit lossless BF16 codebook GEMV / 1..4-drive kernel.
-/// Launch with `blockDim.x = 256` (`8` warps = `8` output rows per CTA), `gridDim.x = ceil(m_rows / 8)`.
+/// Launch with `blockDim.x = 256` (`8` warps/CTA): `8`, `16`, or `32` rows/CTA at `B=1` (`8` rows/CTA at `B=2..4`).
 #[no_mangle]
 pub unsafe extern "ptx-kernel" fn cb12_gemv_bf16_ptx(
     codebook_u16: *const u16,
@@ -2612,14 +2634,20 @@ pub unsafe extern "ptx-kernel" fn cb12_gemv_bf16_ptx(
     let row_stride_u32 = ns_us * 96;
 
     if num_drives == 1 {
-        let rows_per_warp: usize = if m_rows >= 3072 { 4 } else { 2 };
+        let rows_per_warp: usize = if m_rows >= 16384 {
+            4
+        } else if m_rows > 4096 {
+            2
+        } else {
+            1
+        };
         let row_base = ((_block_idx_x() as usize) * (rows_per_warp << 3)) + warp_id * rows_per_warp;
         if row_base >= m_us {
             return;
         }
-        let r1_valid = row_base + 1 < m_us;
-        let r2_valid = rows_per_warp == 4 && (row_base + 2 < m_us);
-        let r3_valid = rows_per_warp == 4 && (row_base + 3 < m_us);
+        let r1_valid = rows_per_warp >= 2 && (row_base + 1 < m_us);
+        let r2_valid = rows_per_warp >= 4 && (row_base + 2 < m_us);
+        let r3_valid = rows_per_warp >= 4 && (row_base + 3 < m_us);
 
         let rs0 = packed_stripes_u32.add(row_base * row_stride_u32);
         let rs1 = if r1_valid { rs0.add(row_stride_u32) } else { rs0 };
@@ -2696,22 +2724,23 @@ pub unsafe extern "ptx-kernel" fn cb12_gemv_bf16_ptx(
             s += 1;
         }
 
+        acc_r0 += accum_cb12_tail_1d(tail_row_ptr, tail_col_u32, tail_val_u16, x_bf16, row_base, lane);
         acc_r0 = warp_reduce_sum_f32_ptx(acc_r0);
-        if r1_valid { acc_r1 = warp_reduce_sum_f32_ptx(acc_r1); }
-        if r2_valid { acc_r2 = warp_reduce_sum_f32_ptx(acc_r2); }
-        if r3_valid { acc_r3 = warp_reduce_sum_f32_ptx(acc_r3); }
+        if r1_valid {
+            acc_r1 += accum_cb12_tail_1d(tail_row_ptr, tail_col_u32, tail_val_u16, x_bf16, row_base + 1, lane);
+            acc_r1 = warp_reduce_sum_f32_ptx(acc_r1);
+        }
+        if r2_valid {
+            acc_r2 += accum_cb12_tail_1d(tail_row_ptr, tail_col_u32, tail_val_u16, x_bf16, row_base + 2, lane);
+            acc_r2 = warp_reduce_sum_f32_ptx(acc_r2);
+        }
+        if r3_valid {
+            acc_r3 += accum_cb12_tail_1d(tail_row_ptr, tail_col_u32, tail_val_u16, x_bf16, row_base + 3, lane);
+            acc_r3 = warp_reduce_sum_f32_ptx(acc_r3);
+        }
 
         if lane == 0 {
             let finish_row = |r: usize, mut v: f32| {
-                let tbeg = unsafe { *tail_row_ptr.add(r) } as usize;
-                let tend = unsafe { *tail_row_ptr.add(r + 1) } as usize;
-                let mut idx = tbeg;
-                while idx < tend {
-                    let col = unsafe { *tail_col_u32.add(idx) } as usize;
-                    let tv = bf16_bits_to_f32(unsafe { *tail_val_u16.add(idx) });
-                    v += tv * bf16_bits_to_f32(unsafe { *x_bf16.add(col) });
-                    idx += 1;
-                }
                 if has_bias != 0 && !bias_u16.is_null() {
                     v += bf16_bits_to_f32(unsafe { *bias_u16.add(r) });
                 }
@@ -2774,19 +2803,10 @@ pub unsafe extern "ptx-kernel" fn cb12_gemv_bf16_ptx(
             s += 1;
         }
 
-        acc0 = warp_reduce_sum_f32_ptx(acc0);
-        acc1 = warp_reduce_sum_f32_ptx(acc1);
-        if num_drives >= 3 {
-            acc2 = warp_reduce_sum_f32_ptx(acc2);
-        }
-        if num_drives >= 4 {
-            acc3 = warp_reduce_sum_f32_ptx(acc3);
-        }
-
-        if lane == 0 {
+        {
             let tbeg = (*tail_row_ptr.add(row)) as usize;
             let tend = (*tail_row_ptr.add(row + 1)) as usize;
-            let mut idx = tbeg;
+            let mut idx = tbeg + lane;
             while idx < tend {
                 let col = (*tail_col_u32.add(idx)) as usize;
                 let tv = bf16_bits_to_f32(*tail_val_u16.add(idx));
@@ -2798,8 +2818,20 @@ pub unsafe extern "ptx-kernel" fn cb12_gemv_bf16_ptx(
                 if num_drives >= 4 {
                     acc3 += tv * bf16_bits_to_f32(*x_d3.add(col));
                 }
-                idx += 1;
+                idx += 32;
             }
+        }
+
+        acc0 = warp_reduce_sum_f32_ptx(acc0);
+        acc1 = warp_reduce_sum_f32_ptx(acc1);
+        if num_drives >= 3 {
+            acc2 = warp_reduce_sum_f32_ptx(acc2);
+        }
+        if num_drives >= 4 {
+            acc3 = warp_reduce_sum_f32_ptx(acc3);
+        }
+
+        if lane == 0 {
             let bv = if has_bias != 0 && !bias_u16.is_null() {
                 bf16_bits_to_f32(*bias_u16.add(row))
             } else {

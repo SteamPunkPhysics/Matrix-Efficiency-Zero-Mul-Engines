@@ -705,6 +705,7 @@ class HybridCudaGraphDecoder:
                 caller_stream.wait_stream(capture_stream)
                 torch.cuda.synchronize(self.device)
                 _reset_static_cache_inplace(self.static_cache)
+                torch.cuda.empty_cache()
                 self._capture_stream = capture_stream
                 self._graph = graph
                 self.capture_disabled_reason = None
