@@ -2,6 +2,8 @@
 
 **Companion Architectural Guide Marrying Paper 1 (*"The Map Is Not the Territory"*), Paper 2 (*"The $N^{2.25}$ Barrier Is a Model, Not a Law"*), and the Universal Rust + CUDA PTX Drop-In Runtime**
 
+> **Looking for the concise 6-page executive white paper?** Read [**`artcog-whitepaper.pdf`**](artcog-whitepaper.pdf) ([Markdown edition: `WHITE_PAPER.md`](WHITE_PAPER.md)). The document below serves as its exhaustive engineering, benchmark-table, and runnable Python API companion reference.
+
 ---
 
 ## 1. Executive Summary: The Elevator Pitch, One-Liners & Headliners

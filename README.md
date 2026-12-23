@@ -2,8 +2,10 @@
 
 [![Hexagon Preprint](https://img.shields.io/badge/Hexagon-2612.05096v1-1f6feb)](https://hexagonmath.org/2612.05096v1)
 [![Palomar Formalization](https://img.shields.io/badge/Palomar-PALOMAR--2026--12--22--000144-2ea44f)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-22-000144&version=1)
-[![Paper Preprint DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25364915.svg)](https://doi.org/10.5281/zenodo.25364915)
+[![Paper Preprint DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25540542.svg)](https://doi.org/10.5281/zenodo.25364914)
 [![Software Archive DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25366144.svg)](https://doi.org/10.5281/zenodo.25366144)
+
+> **Executive Technical White Paper (6 pages):** [**PDF (`artcog-whitepaper.pdf`)**](artcog-whitepaper.pdf) · [**Markdown (`WHITE_PAPER.md`)**](WHITE_PAPER.md) · [**Deep Engineering & API Reference (`WHITE_PAPER_HOW_AND_WHY.md`)**](WHITE_PAPER_HOW_AND_WHY.md)
 
 ## We Fix What Stock Breaks — And Run Losslessly Faster Doing It
 
