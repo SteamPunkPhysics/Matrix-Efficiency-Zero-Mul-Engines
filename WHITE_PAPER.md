@@ -12,7 +12,7 @@
 
 **Lossless Sub-2-Byte LLM Inference, Zero-Multiplier Bit-Planes, and Exact Incidence Engines Below the $N^{2.25}$ Barrier**
 
-*ArtCog Research Technical White Paper (`WP-2026-01`, v1.2) · Shiva Meucci · December 2026 · [artcog.org](https://artcog.org) · [Download Typeset PDF (`artcog-whitepaper.pdf`)](artcog-whitepaper.pdf)*
+*ArtCog Research Technical White Paper (`WP-2026-01`, v1.3) · Shiva Meucci · December 2026 · [artcog.org](https://artcog.org) · [Download Typeset PDF (`artcog-whitepaper.pdf`)](artcog-whitepaper.pdf)*
 
 ---
 
