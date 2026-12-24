@@ -3835,6 +3835,35 @@ def _get_or_grow_cb12_unpack_scratch(dev: torch.device, needed_elems: int) -> to
 _PREFILL_CUBLAS_MIN_FREE_BYTES = 128 * 1024 * 1024
 _PREFILL_ROW_CHUNK_MAX = 4096
 _PREFILL_VRAM_HEADROOM_CACHE: Dict[int, Tuple[float, bool]] = {}
+_STATIC_PREFILL_FLAT_BUF_BY_DEV: Dict[int, torch.Tensor] = {}
+
+
+def reserve_static_prefill_workspace(
+    dev_idx: int,
+    max_in_features: int,
+    row_chunk_max: int = _PREFILL_ROW_CHUNK_MAX,
+) -> torch.Tensor:
+    """Pre-allocate one fixed-address 1D `torch.bfloat16` workspace on `cuda:{dev_idx}` of size
+    `row_chunk_max * max_in_features` so `drives >= prefill_cublas_threshold` executes with zero
+    dynamic allocations and zero NVML queries (100% CUDA-Graph-capturable inside vLLM / SGLang).
+    """
+    idx = int(dev_idx)
+    dev = torch.device(f"cuda:{idx}")
+    needed = max(64, int(row_chunk_max) * int(max_in_features))
+    cur = _STATIC_PREFILL_FLAT_BUF_BY_DEV.get(idx)
+    if cur is not None and cur.device == dev and cur.dtype == torch.bfloat16 and int(cur.numel()) >= needed:
+        return cur
+    buf = torch.empty((needed,), dtype=torch.bfloat16, device=dev)
+    _STATIC_PREFILL_FLAT_BUF_BY_DEV[idx] = buf
+    return buf
+
+
+def release_static_prefill_workspace(dev_idx: Optional[int] = None) -> None:
+    """Release pre-allocated static prefill workspace buffer(s)."""
+    if dev_idx is None:
+        _STATIC_PREFILL_FLAT_BUF_BY_DEV.clear()
+    else:
+        _STATIC_PREFILL_FLAT_BUF_BY_DEV.pop(int(dev_idx), None)
 
 
 def _has_prefill_cublas_vram_headroom(
@@ -4296,11 +4325,17 @@ class HybridResidentCodebookGroup(nn.Module):
                 has_row_unpack = (
                     rt.has_cb10_row_unpack_gpu if self.is_cb10_family else rt.has_cb12_row_unpack_gpu
                 )
+                static_flat = _STATIC_PREFILL_FLAT_BUF_BY_DEV.get(dev_idx)
+                max_static_rows = (
+                    int(static_flat.numel()) // max(1, self.in_features)
+                    if static_flat is not None
+                    else 0
+                )
                 use_cublas_prefill = (
                     self.prefill_cublas_threshold > 0
                     and num_drives >= self.prefill_cublas_threshold
                     and has_row_unpack
-                    and _has_prefill_cublas_vram_headroom(dev_idx)
+                    and (max_static_rows >= min(self.total_rows, 256) or _has_prefill_cublas_vram_headroom(dev_idx))
                 )
                 if use_cublas_prefill:
                     bias_gpu: Optional[torch.Tensor] = None
@@ -4315,12 +4350,18 @@ class HybridResidentCodebookGroup(nn.Module):
                         if self.is_cb10_family
                         else rt.lib.t4_gpu_cb12_unpack_rows_dev
                     )
-                    if self.total_rows <= _PREFILL_ROW_CHUNK_MAX:
-                        w_chunk = torch.empty(
-                            (self.total_rows, self.in_features),
-                            dtype=torch.bfloat16,
-                            device=x_gpu.device,
-                        )
+                    chunk_rows = max_static_rows if max_static_rows >= min(self.total_rows, 256) else _PREFILL_ROW_CHUNK_MAX
+                    if self.total_rows <= chunk_rows:
+                        if static_flat is not None and max_static_rows >= self.total_rows:
+                            w_chunk = static_flat[: self.total_rows * self.in_features].view(
+                                self.total_rows, self.in_features
+                            )
+                        else:
+                            w_chunk = torch.empty(
+                                (self.total_rows, self.in_features),
+                                dtype=torch.bfloat16,
+                                device=x_gpu.device,
+                            )
                         rc = fn_unp_rows(
                             ctypes.c_void_p(gp),
                             ctypes.c_uint32(0),
@@ -4332,22 +4373,57 @@ class HybridResidentCodebookGroup(nn.Module):
                             raise RuntimeError(
                                 f"GPU codebook row-chunk unpack failed: rc={rc}, cu_err={rt.lib.t4_gpu_last_cu_error()}"
                             )
-                        out_gpu = nn.functional.linear(x_gpu, w_chunk, bias_gpu)
+                        if (
+                            out_buf is not None
+                            and out_buf.device == x_gpu.device
+                            and out_buf.dtype == torch.bfloat16
+                            and out_buf.is_contiguous()
+                            and tuple(out_buf.shape) == (num_drives, self.total_rows)
+                            and bias_gpu is None
+                        ):
+                            torch.matmul(x_gpu, w_chunk.t(), out=out_buf)
+                            out_gpu = out_buf
+                        else:
+                            out_gpu = nn.functional.linear(x_gpu, w_chunk, bias_gpu)
+                            if (
+                                out_buf is not None
+                                and out_buf.device == x_gpu.device
+                                and out_buf.dtype == torch.bfloat16
+                                and tuple(out_buf.shape) == (num_drives, self.total_rows)
+                            ):
+                                out_buf.copy_(out_gpu)
+                                out_gpu = out_buf
                         del w_chunk
                     else:
-                        out_gpu = torch.empty(
-                            (num_drives, self.total_rows),
-                            dtype=torch.bfloat16,
-                            device=x_gpu.device,
-                        )
-                        w_chunk_buf = torch.empty(
-                            (_PREFILL_ROW_CHUNK_MAX, self.in_features),
-                            dtype=torch.bfloat16,
-                            device=x_gpu.device,
-                        )
-                        for r0 in range(0, self.total_rows, _PREFILL_ROW_CHUNK_MAX):
-                            r_cnt = min(_PREFILL_ROW_CHUNK_MAX, self.total_rows - r0)
-                            w_view = w_chunk_buf if r_cnt == _PREFILL_ROW_CHUNK_MAX else w_chunk_buf[:r_cnt]
+                        if (
+                            out_buf is not None
+                            and out_buf.device == x_gpu.device
+                            and out_buf.dtype == torch.bfloat16
+                            and out_buf.is_contiguous()
+                            and tuple(out_buf.shape) == (num_drives, self.total_rows)
+                        ):
+                            out_gpu = out_buf
+                        else:
+                            out_gpu = torch.empty(
+                                (num_drives, self.total_rows),
+                                dtype=torch.bfloat16,
+                                device=x_gpu.device,
+                            )
+                        if static_flat is not None and max_static_rows >= chunk_rows:
+                            w_chunk_buf: Optional[torch.Tensor] = None
+                        else:
+                            w_chunk_buf = torch.empty(
+                                (chunk_rows, self.in_features),
+                                dtype=torch.bfloat16,
+                                device=x_gpu.device,
+                            )
+                        for r0 in range(0, self.total_rows, chunk_rows):
+                            r_cnt = min(chunk_rows, self.total_rows - r0)
+                            if w_chunk_buf is None:
+                                assert static_flat is not None
+                                w_view = static_flat[: r_cnt * self.in_features].view(r_cnt, self.in_features)
+                            else:
+                                w_view = w_chunk_buf if r_cnt == chunk_rows else w_chunk_buf[:r_cnt]
                             rc = fn_unp_rows(
                                 ctypes.c_void_p(gp),
                                 ctypes.c_uint32(r0),
@@ -4360,7 +4436,11 @@ class HybridResidentCodebookGroup(nn.Module):
                                     f"GPU codebook row-chunk unpack failed: rc={rc}, cu_err={rt.lib.t4_gpu_last_cu_error()}"
                                 )
                             b_slice = bias_gpu[r0 : r0 + r_cnt] if bias_gpu is not None else None
-                            out_gpu[:, r0 : r0 + r_cnt] = nn.functional.linear(x_gpu, w_view, b_slice)
+                            out_slice = out_gpu[:, r0 : r0 + r_cnt]
+                            if b_slice is None:
+                                torch.matmul(x_gpu, w_view.t(), out=out_slice)
+                            else:
+                                torch.addmm(b_slice, x_gpu, w_view.t(), out=out_slice)
                         del w_view, w_chunk_buf
                 else:
                     if (
@@ -4374,11 +4454,15 @@ class HybridResidentCodebookGroup(nn.Module):
                     else:
                         out_gpu = torch.empty((num_drives, self.total_rows), dtype=torch.bfloat16, device=x_gpu.device)
                     if self.is_cb10_family:
-                        fn_k = rt.lib.t4_gpu_cb10_gemv_dev if num_drives <= 4 else rt.lib.t4_gpu_cb10_gemm_dev
+                        fn_k = (
+                            rt.lib.t4_gpu_cb10_gemv_dev
+                            if (num_drives == 1 or not hasattr(rt.lib, "t4_gpu_cb10_gemm_dev"))
+                            else rt.lib.t4_gpu_cb10_gemm_dev
+                        )
                     else:
                         fn_k = (
                             rt.lib.t4_gpu_cb12_gemv_dev
-                            if (num_drives <= 4 or not hasattr(rt.lib, "t4_gpu_cb12_gemm_dev"))
+                            if (num_drives == 1 or not hasattr(rt.lib, "t4_gpu_cb12_gemm_dev"))
                             else rt.lib.t4_gpu_cb12_gemm_dev
                         )
                     rc = fn_k(

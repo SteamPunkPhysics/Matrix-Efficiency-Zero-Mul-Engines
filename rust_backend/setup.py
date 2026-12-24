@@ -141,6 +141,8 @@ setup(
         "_hybrid_autostreamer",
         "_hybrid_bccb",
         "matrix_breakthrough_solvers",
+        "vllm_artcog",
+        "sglang_artcog",
     ],
     cmdclass={"build_py": _BuildNativeAndPy},
     options={

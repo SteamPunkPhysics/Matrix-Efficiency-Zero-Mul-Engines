@@ -1,0 +1,1140 @@
+{
+  "benchmark_suite": "vllm_artcog_oot_plugin_cloud_serving_suite",
+  "timestamp_utc": "2026-12-24T17:40:28Z",
+  "environment": {
+    "gpu_name": "NVIDIA L4",
+    "total_vram_gib": 22.034,
+    "pytorch_version": "2.14.0+cu130",
+    "python_version": "3.12.3",
+    "os_platform": "Linux-7.0.0-1021-gcp-x86_64-with-glibc2.39",
+    "isolated_subprocess_per_run": true
+  },
+  "experiments": {
+    "Qwen2.5-3B-Instruct_24GB": {
+      "stock_bf16": {
+        "boot_succeeded": true,
+        "vllm_version": "0.35.0",
+        "model": "Qwen/Qwen2.5-3B-Instruct",
+        "quantization": "stock_bf16",
+        "gpu_memory_utilization": 0.9,
+        "max_model_len": 4096,
+        "enable_prefix_caching": true,
+        "enforce_eager": false,
+        "init_and_compile_seconds": 96.25,
+        "nvml_used_before_gib": 0.0029,
+        "nvml_used_after_kv_alloc_gib": 19.4082,
+        "kv_cache": {
+          "num_gpu_blocks": 5920,
+          "block_size": 64,
+          "max_kv_cache_tokens": 378880,
+          "available_kv_cache_gib": 13.28,
+          "vllm_log_highlights": [
+            "(EngineCore pid=3917) INFO 12-24 17:41:29 [model_runner.py:461] Model loading took 5.78 GiB memory and 30.506693 seconds",
+            "(EngineCore pid=3917) INFO 12-24 17:41:29 [utils.py:428] Using LBNHC KV cache layout.",
+            "(EngineCore pid=3917) INFO 12-24 17:41:59 [gpu_worker.py:866] Available KV cache memory: 13.28 GiB",
+            "Capturing CUDA graphs (PIECEWISE):   0%|          | 0/19 [00:00<?, ?it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  11%|\u2588         | 2/19 [00:00<00:01, 13.24it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  21%|\u2588\u2588        | 4/19 [00:00<00:01, 13.61it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  32%|\u2588\u2588\u2588\u258f      | 6/19 [00:00<00:00, 13.68it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  42%|\u2588\u2588\u2588\u2588\u258f     | 8/19 [00:00<00:00, 13.75it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 10/19 [00:00<00:00, 13.64it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  63%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 12/19 [00:00<00:00, 13.63it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  74%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e  | 14/19 [00:01<00:00, 13.66it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  84%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 16/19 [00:01<00:00, 13.62it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 18/19 [00:01<00:00, 13.65it/s]",
+            "Capturing CUDA graphs (PIECEWISE): 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 19/19 [00:01<00:00, 13.67it/s]",
+            "Capturing CUDA graphs (FULL):   0%|          | 0/11 [00:00<?, ?it/s]",
+            "Capturing CUDA graphs (FULL):  18%|\u2588\u258a        | 2/11 [00:00<00:00, 16.88it/s]"
+          ]
+        },
+        "shared_prefix_concurrency_sweep": {
+          "B1": {
+            "batch_size": 1,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 128,
+            "median_elapsed_s": 3.291,
+            "aggregate_out_tok_per_s": 38.89,
+            "per_user_out_tok_per_s": 38.89,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          },
+          "B4": {
+            "batch_size": 4,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 512,
+            "median_elapsed_s": 3.3681,
+            "aggregate_out_tok_per_s": 152.02,
+            "per_user_out_tok_per_s": 38.0,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          },
+          "B8": {
+            "batch_size": 8,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 1024,
+            "median_elapsed_s": 3.4431,
+            "aggregate_out_tok_per_s": 297.41,
+            "per_user_out_tok_per_s": 37.18,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          },
+          "B16": {
+            "batch_size": 16,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 2048,
+            "median_elapsed_s": 3.5338,
+            "aggregate_out_tok_per_s": 579.55,
+            "per_user_out_tok_per_s": 36.22,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          },
+          "B32": {
+            "batch_size": 32,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 4096,
+            "median_elapsed_s": 4.0433,
+            "aggregate_out_tok_per_s": 1013.03,
+            "per_user_out_tok_per_s": 31.66,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          },
+          "B64": {
+            "batch_size": 64,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 8192,
+            "median_elapsed_s": 4.5286,
+            "aggregate_out_tok_per_s": 1808.93,
+            "per_user_out_tok_per_s": 28.26,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          }
+        },
+        "cold_distinct_concurrency_sweep": {
+          "B1": {
+            "batch_size": 1,
+            "total_prompt_tokens": 79,
+            "total_output_tokens": 128,
+            "median_elapsed_s": 3.3014,
+            "aggregate_out_tok_per_s": 38.77,
+            "aggregate_total_tok_per_s": 62.7
+          },
+          "B4": {
+            "batch_size": 4,
+            "total_prompt_tokens": 335,
+            "total_output_tokens": 512,
+            "median_elapsed_s": 3.4081,
+            "aggregate_out_tok_per_s": 150.23,
+            "aggregate_total_tok_per_s": 248.52
+          },
+          "B8": {
+            "batch_size": 8,
+            "total_prompt_tokens": 656,
+            "total_output_tokens": 1024,
+            "median_elapsed_s": 3.4628,
+            "aggregate_out_tok_per_s": 295.71,
+            "aggregate_total_tok_per_s": 485.15
+          },
+          "B16": {
+            "batch_size": 16,
+            "total_prompt_tokens": 1341,
+            "total_output_tokens": 2048,
+            "median_elapsed_s": 3.6013,
+            "aggregate_out_tok_per_s": 568.69,
+            "aggregate_total_tok_per_s": 941.06
+          },
+          "B32": {
+            "batch_size": 32,
+            "total_prompt_tokens": 2701,
+            "total_output_tokens": 4096,
+            "median_elapsed_s": 4.0776,
+            "aggregate_out_tok_per_s": 1004.52,
+            "aggregate_total_tok_per_s": 1666.93
+          },
+          "B64": {
+            "batch_size": 64,
+            "total_prompt_tokens": 5421,
+            "total_output_tokens": 8192,
+            "median_elapsed_s": 4.6005,
+            "aggregate_out_tok_per_s": 1780.66,
+            "aggregate_total_tok_per_s": 2959.0
+          }
+        }
+      },
+      "artcog_cb": {
+        "boot_succeeded": true,
+        "vllm_version": "0.35.0",
+        "model": "Qwen/Qwen2.5-3B-Instruct",
+        "quantization": "artcog_cb",
+        "gpu_memory_utilization": 0.9,
+        "max_model_len": 4096,
+        "enable_prefix_caching": true,
+        "enforce_eager": false,
+        "init_and_compile_seconds": 135.385,
+        "nvml_used_before_gib": 0.0029,
+        "nvml_used_after_kv_alloc_gib": 19.2969,
+        "kv_cache": {
+          "num_gpu_blocks": 6496,
+          "block_size": 64,
+          "max_kv_cache_tokens": 415744,
+          "available_kv_cache_gib": 14.65,
+          "vllm_log_highlights": [
+            "(EngineCore pid=4215) INFO 12-24 17:44:53 [model_runner.py:461] Model loading took 0.04 GiB memory and 17.294069 seconds",
+            "(EngineCore pid=4215) INFO 12-24 17:44:53 [utils.py:428] Using LBNHC KV cache layout.",
+            "(EngineCore pid=4215) INFO 12-24 17:46:15 [gpu_worker.py:866] Available KV cache memory: 14.65 GiB",
+            "Capturing CUDA graphs (PIECEWISE):   0%|          | 0/19 [00:00<?, ?it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  11%|\u2588         | 2/19 [00:00<00:01, 10.78it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  21%|\u2588\u2588        | 4/19 [00:00<00:01, 11.00it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  32%|\u2588\u2588\u2588\u258f      | 6/19 [00:00<00:01, 11.04it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  42%|\u2588\u2588\u2588\u2588\u258f     | 8/19 [00:00<00:00, 11.08it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 10/19 [00:00<00:00, 11.35it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  63%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 12/19 [00:01<00:00, 11.55it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  74%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e  | 14/19 [00:01<00:00, 11.85it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  84%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 16/19 [00:01<00:00, 12.00it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 18/19 [00:01<00:00, 12.10it/s]",
+            "Capturing CUDA graphs (PIECEWISE): 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 19/19 [00:01<00:00, 11.69it/s]",
+            "Capturing CUDA graphs (FULL):   0%|          | 0/11 [00:00<?, ?it/s]",
+            "Capturing CUDA graphs (FULL):  18%|\u2588\u258a        | 2/11 [00:00<00:00, 14.46it/s]"
+          ]
+        },
+        "shared_prefix_concurrency_sweep": {
+          "B1": {
+            "batch_size": 1,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 128,
+            "median_elapsed_s": 2.8761,
+            "aggregate_out_tok_per_s": 44.5,
+            "per_user_out_tok_per_s": 44.5,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          },
+          "B4": {
+            "batch_size": 4,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 512,
+            "median_elapsed_s": 3.4488,
+            "aggregate_out_tok_per_s": 148.46,
+            "per_user_out_tok_per_s": 37.11,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          },
+          "B8": {
+            "batch_size": 8,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 1024,
+            "median_elapsed_s": 3.553,
+            "aggregate_out_tok_per_s": 288.21,
+            "per_user_out_tok_per_s": 36.03,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          },
+          "B16": {
+            "batch_size": 16,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 2048,
+            "median_elapsed_s": 4.0003,
+            "aggregate_out_tok_per_s": 511.96,
+            "per_user_out_tok_per_s": 32.0,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          },
+          "B32": {
+            "batch_size": 32,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 4096,
+            "median_elapsed_s": 4.7303,
+            "aggregate_out_tok_per_s": 865.91,
+            "per_user_out_tok_per_s": 27.06,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          },
+          "B64": {
+            "batch_size": 64,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 8192,
+            "median_elapsed_s": 6.0971,
+            "aggregate_out_tok_per_s": 1343.6,
+            "per_user_out_tok_per_s": 20.99,
+            "sample_output_req0": " Architectural implication #1 suggests that in a distributed system with asymmetric network partitions and leader lease expiration, maintain"
+          }
+        },
+        "cold_distinct_concurrency_sweep": {
+          "B1": {
+            "batch_size": 1,
+            "total_prompt_tokens": 79,
+            "total_output_tokens": 128,
+            "median_elapsed_s": 2.9102,
+            "aggregate_out_tok_per_s": 43.98,
+            "aggregate_total_tok_per_s": 71.13
+          },
+          "B4": {
+            "batch_size": 4,
+            "total_prompt_tokens": 335,
+            "total_output_tokens": 512,
+            "median_elapsed_s": 3.5528,
+            "aggregate_out_tok_per_s": 144.11,
+            "aggregate_total_tok_per_s": 238.4
+          },
+          "B8": {
+            "batch_size": 8,
+            "total_prompt_tokens": 656,
+            "total_output_tokens": 1024,
+            "median_elapsed_s": 3.6205,
+            "aggregate_out_tok_per_s": 282.84,
+            "aggregate_total_tok_per_s": 464.03
+          },
+          "B16": {
+            "batch_size": 16,
+            "total_prompt_tokens": 1341,
+            "total_output_tokens": 2048,
+            "median_elapsed_s": 4.0548,
+            "aggregate_out_tok_per_s": 505.08,
+            "aggregate_total_tok_per_s": 835.8
+          },
+          "B32": {
+            "batch_size": 32,
+            "total_prompt_tokens": 2701,
+            "total_output_tokens": 4096,
+            "median_elapsed_s": 4.8385,
+            "aggregate_out_tok_per_s": 846.54,
+            "aggregate_total_tok_per_s": 1404.78
+          },
+          "B64": {
+            "batch_size": 64,
+            "total_prompt_tokens": 5421,
+            "total_output_tokens": 8192,
+            "median_elapsed_s": 6.2408,
+            "aggregate_out_tok_per_s": 1312.65,
+            "aggregate_total_tok_per_s": 2181.29
+          }
+        }
+      },
+      "comparisons_cb_vs_stock": {
+        "stock_kv_cache_tokens": 378880,
+        "artcog_kv_cache_tokens": 415744,
+        "kv_cache_token_expansion_x": 1.0973,
+        "kv_cache_token_gain_pct": 9.73,
+        "shared_prefix_concurrency_sweep": {
+          "B1": {
+            "stock_out_tok_per_s": 38.89,
+            "artcog_out_tok_per_s": 44.5,
+            "speedup_x": 1.1443,
+            "gain_pct": 14.43
+          },
+          "B4": {
+            "stock_out_tok_per_s": 152.02,
+            "artcog_out_tok_per_s": 148.46,
+            "speedup_x": 0.9766,
+            "gain_pct": -2.34
+          },
+          "B8": {
+            "stock_out_tok_per_s": 297.41,
+            "artcog_out_tok_per_s": 288.21,
+            "speedup_x": 0.9691,
+            "gain_pct": -3.09
+          },
+          "B16": {
+            "stock_out_tok_per_s": 579.55,
+            "artcog_out_tok_per_s": 511.96,
+            "speedup_x": 0.8834,
+            "gain_pct": -11.66
+          },
+          "B32": {
+            "stock_out_tok_per_s": 1013.03,
+            "artcog_out_tok_per_s": 865.91,
+            "speedup_x": 0.8548,
+            "gain_pct": -14.52
+          },
+          "B64": {
+            "stock_out_tok_per_s": 1808.93,
+            "artcog_out_tok_per_s": 1343.6,
+            "speedup_x": 0.7428,
+            "gain_pct": -25.72
+          }
+        },
+        "cold_distinct_concurrency_sweep": {
+          "B1": {
+            "stock_out_tok_per_s": 38.77,
+            "artcog_out_tok_per_s": 43.98,
+            "speedup_x": 1.1344,
+            "gain_pct": 13.44
+          },
+          "B4": {
+            "stock_out_tok_per_s": 150.23,
+            "artcog_out_tok_per_s": 144.11,
+            "speedup_x": 0.9593,
+            "gain_pct": -4.07
+          },
+          "B8": {
+            "stock_out_tok_per_s": 295.71,
+            "artcog_out_tok_per_s": 282.84,
+            "speedup_x": 0.9565,
+            "gain_pct": -4.35
+          },
+          "B16": {
+            "stock_out_tok_per_s": 568.69,
+            "artcog_out_tok_per_s": 505.08,
+            "speedup_x": 0.8881,
+            "gain_pct": -11.19
+          },
+          "B32": {
+            "stock_out_tok_per_s": 1004.52,
+            "artcog_out_tok_per_s": 846.54,
+            "speedup_x": 0.8427,
+            "gain_pct": -15.73
+          },
+          "B64": {
+            "stock_out_tok_per_s": 1780.66,
+            "artcog_out_tok_per_s": 1312.65,
+            "speedup_x": 0.7372,
+            "gain_pct": -26.28
+          }
+        }
+      }
+    },
+    "Qwen2.5-7B-Instruct_24GB": {
+      "stock_bf16": {
+        "boot_succeeded": true,
+        "vllm_version": "0.35.0",
+        "model": "Qwen/Qwen2.5-7B-Instruct",
+        "quantization": "stock_bf16",
+        "gpu_memory_utilization": 0.9,
+        "max_model_len": 4096,
+        "enable_prefix_caching": true,
+        "enforce_eager": false,
+        "init_and_compile_seconds": 125.39,
+        "nvml_used_before_gib": 0.0029,
+        "nvml_used_after_kv_alloc_gib": 18.959,
+        "kv_cache": {
+          "num_gpu_blocks": 1216,
+          "block_size": 64,
+          "max_kv_cache_tokens": 77824,
+          "available_kv_cache_gib": 4.37,
+          "vllm_log_highlights": [
+            "(EngineCore pid=4490) INFO 12-24 17:50:04 [model_runner.py:461] Model loading took 14.28 GiB memory and 60.381006 seconds",
+            "(EngineCore pid=4490) INFO 12-24 17:50:04 [utils.py:428] Using LBNHC KV cache layout.",
+            "(EngineCore pid=4490) INFO 12-24 17:50:32 [gpu_worker.py:866] Available KV cache memory: 4.37 GiB",
+            "Capturing CUDA graphs (PIECEWISE):   0%|          | 0/19 [00:00<?, ?it/s]",
+            "Capturing CUDA graphs (PIECEWISE):   5%|\u258c         | 1/19 [00:00<00:02,  8.96it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  11%|\u2588         | 2/19 [00:00<00:01,  9.29it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  16%|\u2588\u258c        | 3/19 [00:00<00:01,  9.45it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  21%|\u2588\u2588        | 4/19 [00:00<00:01,  9.55it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  26%|\u2588\u2588\u258b       | 5/19 [00:00<00:01,  9.62it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  32%|\u2588\u2588\u2588\u258f      | 6/19 [00:00<00:01,  9.68it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  37%|\u2588\u2588\u2588\u258b      | 7/19 [00:00<00:01,  9.71it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  42%|\u2588\u2588\u2588\u2588\u258f     | 8/19 [00:00<00:01,  9.76it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  47%|\u2588\u2588\u2588\u2588\u258b     | 9/19 [00:00<00:01,  9.79it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 10/19 [00:01<00:00,  9.82it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  58%|\u2588\u2588\u2588\u2588\u2588\u258a    | 11/19 [00:01<00:00,  9.83it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  63%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 12/19 [00:01<00:00,  9.86it/s]"
+          ]
+        },
+        "shared_prefix_concurrency_sweep": {
+          "B1": {
+            "batch_size": 1,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 128,
+            "median_elapsed_s": 7.2351,
+            "aggregate_out_tok_per_s": 17.69,
+            "per_user_out_tok_per_s": 17.69,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B4": {
+            "batch_size": 4,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 512,
+            "median_elapsed_s": 7.4688,
+            "aggregate_out_tok_per_s": 68.55,
+            "per_user_out_tok_per_s": 17.14,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B8": {
+            "batch_size": 8,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 1024,
+            "median_elapsed_s": 7.6051,
+            "aggregate_out_tok_per_s": 134.65,
+            "per_user_out_tok_per_s": 16.83,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B16": {
+            "batch_size": 16,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 2048,
+            "median_elapsed_s": 7.8514,
+            "aggregate_out_tok_per_s": 260.84,
+            "per_user_out_tok_per_s": 16.3,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B32": {
+            "batch_size": 32,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 4096,
+            "median_elapsed_s": 8.783,
+            "aggregate_out_tok_per_s": 466.35,
+            "per_user_out_tok_per_s": 14.57,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B64": {
+            "batch_size": 64,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 8192,
+            "median_elapsed_s": 9.8221,
+            "aggregate_out_tok_per_s": 834.04,
+            "per_user_out_tok_per_s": 13.03,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          }
+        },
+        "cold_distinct_concurrency_sweep": {
+          "B1": {
+            "batch_size": 1,
+            "total_prompt_tokens": 79,
+            "total_output_tokens": 128,
+            "median_elapsed_s": 7.2479,
+            "aggregate_out_tok_per_s": 17.66,
+            "aggregate_total_tok_per_s": 28.56
+          },
+          "B4": {
+            "batch_size": 4,
+            "total_prompt_tokens": 335,
+            "total_output_tokens": 512,
+            "median_elapsed_s": 7.5439,
+            "aggregate_out_tok_per_s": 67.87,
+            "aggregate_total_tok_per_s": 112.28
+          },
+          "B8": {
+            "batch_size": 8,
+            "total_prompt_tokens": 656,
+            "total_output_tokens": 1024,
+            "median_elapsed_s": 7.6899,
+            "aggregate_out_tok_per_s": 133.16,
+            "aggregate_total_tok_per_s": 218.47
+          },
+          "B16": {
+            "batch_size": 16,
+            "total_prompt_tokens": 1341,
+            "total_output_tokens": 2048,
+            "median_elapsed_s": 7.9588,
+            "aggregate_out_tok_per_s": 257.32,
+            "aggregate_total_tok_per_s": 425.82
+          },
+          "B32": {
+            "batch_size": 32,
+            "total_prompt_tokens": 2701,
+            "total_output_tokens": 4096,
+            "median_elapsed_s": 8.9534,
+            "aggregate_out_tok_per_s": 457.48,
+            "aggregate_total_tok_per_s": 759.15
+          },
+          "B64": {
+            "batch_size": 64,
+            "total_prompt_tokens": 5421,
+            "total_output_tokens": 8192,
+            "median_elapsed_s": 10.1623,
+            "aggregate_out_tok_per_s": 806.12,
+            "aggregate_total_tok_per_s": 1339.56
+          }
+        },
+        "long_context_multitenant_stress": {
+          "concurrent_requests": 48,
+          "total_prompt_tokens": 100224,
+          "total_output_tokens": 12288,
+          "total_active_kv_tokens": 112512,
+          "elapsed_s": 66.6952,
+          "aggregate_out_tok_per_s": 184.24,
+          "aggregate_total_tok_per_s": 1686.96
+        }
+      },
+      "artcog_cb": {
+        "boot_succeeded": true,
+        "vllm_version": "0.35.0",
+        "model": "Qwen/Qwen2.5-7B-Instruct",
+        "quantization": "artcog_cb",
+        "gpu_memory_utilization": 0.9,
+        "max_model_len": 4096,
+        "enable_prefix_caching": true,
+        "enforce_eager": false,
+        "init_and_compile_seconds": 153.515,
+        "nvml_used_before_gib": 0.0029,
+        "nvml_used_after_kv_alloc_gib": 18.9141,
+        "kv_cache": {
+          "num_gpu_blocks": 2192,
+          "block_size": 64,
+          "max_kv_cache_tokens": 140288,
+          "available_kv_cache_gib": 7.82,
+          "vllm_log_highlights": [
+            "(EngineCore pid=4869) INFO 12-24 17:57:08 [model_runner.py:461] Model loading took 0.13 GiB memory and 47.310615 seconds",
+            "(EngineCore pid=4869) INFO 12-24 17:57:08 [utils.py:428] Using LBNHC KV cache layout.",
+            "(EngineCore pid=4869) INFO 12-24 17:58:19 [gpu_worker.py:866] Available KV cache memory: 7.82 GiB",
+            "Capturing CUDA graphs (PIECEWISE):   0%|          | 0/19 [00:00<?, ?it/s]",
+            "Capturing CUDA graphs (PIECEWISE):   5%|\u258c         | 1/19 [00:00<00:02,  7.20it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  11%|\u2588         | 2/19 [00:00<00:02,  7.41it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  16%|\u2588\u258c        | 3/19 [00:00<00:02,  7.52it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  21%|\u2588\u2588        | 4/19 [00:00<00:01,  7.56it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  26%|\u2588\u2588\u258b       | 5/19 [00:00<00:01,  7.59it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  32%|\u2588\u2588\u2588\u258f      | 6/19 [00:00<00:01,  7.65it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  37%|\u2588\u2588\u2588\u258b      | 7/19 [00:00<00:01,  7.71it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  42%|\u2588\u2588\u2588\u2588\u258f     | 8/19 [00:01<00:01,  7.80it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  47%|\u2588\u2588\u2588\u2588\u258b     | 9/19 [00:01<00:01,  8.14it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 10/19 [00:01<00:01,  8.46it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  58%|\u2588\u2588\u2588\u2588\u2588\u258a    | 11/19 [00:01<00:00,  8.74it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  63%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 12/19 [00:01<00:00,  8.99it/s]"
+          ]
+        },
+        "shared_prefix_concurrency_sweep": {
+          "B1": {
+            "batch_size": 1,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 128,
+            "median_elapsed_s": 5.9183,
+            "aggregate_out_tok_per_s": 21.63,
+            "per_user_out_tok_per_s": 21.63,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B4": {
+            "batch_size": 4,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 512,
+            "median_elapsed_s": 6.6438,
+            "aggregate_out_tok_per_s": 77.06,
+            "per_user_out_tok_per_s": 19.27,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B8": {
+            "batch_size": 8,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 1024,
+            "median_elapsed_s": 6.8572,
+            "aggregate_out_tok_per_s": 149.33,
+            "per_user_out_tok_per_s": 18.67,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B16": {
+            "batch_size": 16,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 2048,
+            "median_elapsed_s": 7.6771,
+            "aggregate_out_tok_per_s": 266.77,
+            "per_user_out_tok_per_s": 16.67,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B32": {
+            "batch_size": 32,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 4096,
+            "median_elapsed_s": 8.9987,
+            "aggregate_out_tok_per_s": 455.18,
+            "per_user_out_tok_per_s": 14.22,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B64": {
+            "batch_size": 64,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 8192,
+            "median_elapsed_s": 11.7664,
+            "aggregate_out_tok_per_s": 696.22,
+            "per_user_out_tok_per_s": 10.88,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          }
+        },
+        "cold_distinct_concurrency_sweep": {
+          "B1": {
+            "batch_size": 1,
+            "total_prompt_tokens": 79,
+            "total_output_tokens": 128,
+            "median_elapsed_s": 5.9756,
+            "aggregate_out_tok_per_s": 21.42,
+            "aggregate_total_tok_per_s": 34.64
+          },
+          "B4": {
+            "batch_size": 4,
+            "total_prompt_tokens": 335,
+            "total_output_tokens": 512,
+            "median_elapsed_s": 6.8212,
+            "aggregate_out_tok_per_s": 75.06,
+            "aggregate_total_tok_per_s": 124.17
+          },
+          "B8": {
+            "batch_size": 8,
+            "total_prompt_tokens": 656,
+            "total_output_tokens": 1024,
+            "median_elapsed_s": 6.9948,
+            "aggregate_out_tok_per_s": 146.39,
+            "aggregate_total_tok_per_s": 240.18
+          },
+          "B16": {
+            "batch_size": 16,
+            "total_prompt_tokens": 1341,
+            "total_output_tokens": 2048,
+            "median_elapsed_s": 7.7549,
+            "aggregate_out_tok_per_s": 264.09,
+            "aggregate_total_tok_per_s": 437.02
+          },
+          "B32": {
+            "batch_size": 32,
+            "total_prompt_tokens": 2701,
+            "total_output_tokens": 4096,
+            "median_elapsed_s": 9.2032,
+            "aggregate_out_tok_per_s": 445.06,
+            "aggregate_total_tok_per_s": 738.55
+          },
+          "B64": {
+            "batch_size": 64,
+            "total_prompt_tokens": 5421,
+            "total_output_tokens": 8192,
+            "median_elapsed_s": 12.0681,
+            "aggregate_out_tok_per_s": 678.81,
+            "aggregate_total_tok_per_s": 1128.01
+          }
+        },
+        "long_context_multitenant_stress": {
+          "concurrent_requests": 48,
+          "total_prompt_tokens": 100224,
+          "total_output_tokens": 12288,
+          "total_active_kv_tokens": 112512,
+          "elapsed_s": 53.2157,
+          "aggregate_out_tok_per_s": 230.91,
+          "aggregate_total_tok_per_s": 2114.27
+        }
+      },
+      "artcog_cb11": {
+        "boot_succeeded": true,
+        "vllm_version": "0.35.0",
+        "model": "Qwen/Qwen2.5-7B-Instruct",
+        "quantization": "artcog_cb11",
+        "gpu_memory_utilization": 0.9,
+        "max_model_len": 4096,
+        "enable_prefix_caching": true,
+        "enforce_eager": false,
+        "init_and_compile_seconds": 155.348,
+        "nvml_used_before_gib": 0.0029,
+        "nvml_used_after_kv_alloc_gib": 18.9102,
+        "kv_cache": {
+          "num_gpu_blocks": 2304,
+          "block_size": 64,
+          "max_kv_cache_tokens": 147456,
+          "available_kv_cache_gib": 8.2,
+          "vllm_log_highlights": [
+            "(EngineCore pid=5203) INFO 12-24 18:04:37 [model_runner.py:461] Model loading took 0.13 GiB memory and 48.378655 seconds",
+            "(EngineCore pid=5203) INFO 12-24 18:04:37 [utils.py:428] Using LBNHC KV cache layout.",
+            "(EngineCore pid=5203) INFO 12-24 18:05:47 [gpu_worker.py:866] Available KV cache memory: 8.2 GiB",
+            "Capturing CUDA graphs (PIECEWISE):   0%|          | 0/19 [00:00<?, ?it/s]",
+            "Capturing CUDA graphs (PIECEWISE):   5%|\u258c         | 1/19 [00:00<00:03,  5.94it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  11%|\u2588         | 2/19 [00:00<00:02,  6.10it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  16%|\u2588\u258c        | 3/19 [00:00<00:02,  6.17it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  21%|\u2588\u2588        | 4/19 [00:00<00:02,  6.21it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  26%|\u2588\u2588\u258b       | 5/19 [00:00<00:02,  6.23it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  32%|\u2588\u2588\u2588\u258f      | 6/19 [00:00<00:02,  6.26it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  37%|\u2588\u2588\u2588\u258b      | 7/19 [00:01<00:01,  6.29it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  42%|\u2588\u2588\u2588\u2588\u258f     | 8/19 [00:01<00:01,  6.32it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  47%|\u2588\u2588\u2588\u2588\u258b     | 9/19 [00:01<00:01,  6.75it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 10/19 [00:01<00:01,  7.10it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  58%|\u2588\u2588\u2588\u2588\u2588\u258a    | 11/19 [00:01<00:01,  7.38it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  63%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 12/19 [00:01<00:00,  7.60it/s]"
+          ]
+        },
+        "shared_prefix_concurrency_sweep": {
+          "B1": {
+            "batch_size": 1,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 128,
+            "median_elapsed_s": 6.5981,
+            "aggregate_out_tok_per_s": 19.4,
+            "per_user_out_tok_per_s": 19.4,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B4": {
+            "batch_size": 4,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 512,
+            "median_elapsed_s": 8.735,
+            "aggregate_out_tok_per_s": 58.61,
+            "per_user_out_tok_per_s": 14.65,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B8": {
+            "batch_size": 8,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 1024,
+            "median_elapsed_s": 8.9732,
+            "aggregate_out_tok_per_s": 114.12,
+            "per_user_out_tok_per_s": 14.26,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B16": {
+            "batch_size": 16,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 2048,
+            "median_elapsed_s": 10.1038,
+            "aggregate_out_tok_per_s": 202.7,
+            "per_user_out_tok_per_s": 12.67,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B32": {
+            "batch_size": 32,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 4096,
+            "median_elapsed_s": 11.6535,
+            "aggregate_out_tok_per_s": 351.48,
+            "per_user_out_tok_per_s": 10.98,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          },
+          "B64": {
+            "batch_size": 64,
+            "generated_tokens_per_req": 128,
+            "total_output_tokens": 8192,
+            "median_elapsed_s": 14.3154,
+            "aggregate_out_tok_per_s": 572.25,
+            "per_user_out_tok_per_s": 8.94,
+            "sample_output_req0": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios"
+          }
+        },
+        "cold_distinct_concurrency_sweep": {
+          "B1": {
+            "batch_size": 1,
+            "total_prompt_tokens": 79,
+            "total_output_tokens": 128,
+            "median_elapsed_s": 6.6867,
+            "aggregate_out_tok_per_s": 19.14,
+            "aggregate_total_tok_per_s": 30.96
+          },
+          "B4": {
+            "batch_size": 4,
+            "total_prompt_tokens": 335,
+            "total_output_tokens": 512,
+            "median_elapsed_s": 8.9459,
+            "aggregate_out_tok_per_s": 57.23,
+            "aggregate_total_tok_per_s": 94.68
+          },
+          "B8": {
+            "batch_size": 8,
+            "total_prompt_tokens": 656,
+            "total_output_tokens": 1024,
+            "median_elapsed_s": 9.1689,
+            "aggregate_out_tok_per_s": 111.68,
+            "aggregate_total_tok_per_s": 183.23
+          },
+          "B16": {
+            "batch_size": 16,
+            "total_prompt_tokens": 1341,
+            "total_output_tokens": 2048,
+            "median_elapsed_s": 10.138,
+            "aggregate_out_tok_per_s": 202.01,
+            "aggregate_total_tok_per_s": 334.29
+          },
+          "B32": {
+            "batch_size": 32,
+            "total_prompt_tokens": 2701,
+            "total_output_tokens": 4096,
+            "median_elapsed_s": 11.8331,
+            "aggregate_out_tok_per_s": 346.15,
+            "aggregate_total_tok_per_s": 574.4
+          },
+          "B64": {
+            "batch_size": 64,
+            "total_prompt_tokens": 5421,
+            "total_output_tokens": 8192,
+            "median_elapsed_s": 14.6489,
+            "aggregate_out_tok_per_s": 559.22,
+            "aggregate_total_tok_per_s": 929.29
+          }
+        },
+        "long_context_multitenant_stress": {
+          "concurrent_requests": 48,
+          "total_prompt_tokens": 100224,
+          "total_output_tokens": 12288,
+          "total_active_kv_tokens": 112512,
+          "elapsed_s": 58.7635,
+          "aggregate_out_tok_per_s": 209.11,
+          "aggregate_total_tok_per_s": 1914.66
+        }
+      },
+      "comparisons_cb_vs_stock": {
+        "stock_kv_cache_tokens": 77824,
+        "artcog_kv_cache_tokens": 140288,
+        "kv_cache_token_expansion_x": 1.8026,
+        "kv_cache_token_gain_pct": 80.26,
+        "shared_prefix_concurrency_sweep": {
+          "B1": {
+            "stock_out_tok_per_s": 17.69,
+            "artcog_out_tok_per_s": 21.63,
+            "speedup_x": 1.2227,
+            "gain_pct": 22.27
+          },
+          "B4": {
+            "stock_out_tok_per_s": 68.55,
+            "artcog_out_tok_per_s": 77.06,
+            "speedup_x": 1.1241,
+            "gain_pct": 12.41
+          },
+          "B8": {
+            "stock_out_tok_per_s": 134.65,
+            "artcog_out_tok_per_s": 149.33,
+            "speedup_x": 1.109,
+            "gain_pct": 10.9
+          },
+          "B16": {
+            "stock_out_tok_per_s": 260.84,
+            "artcog_out_tok_per_s": 266.77,
+            "speedup_x": 1.0227,
+            "gain_pct": 2.27
+          },
+          "B32": {
+            "stock_out_tok_per_s": 466.35,
+            "artcog_out_tok_per_s": 455.18,
+            "speedup_x": 0.976,
+            "gain_pct": -2.4
+          },
+          "B64": {
+            "stock_out_tok_per_s": 834.04,
+            "artcog_out_tok_per_s": 696.22,
+            "speedup_x": 0.8348,
+            "gain_pct": -16.52
+          }
+        },
+        "cold_distinct_concurrency_sweep": {
+          "B1": {
+            "stock_out_tok_per_s": 17.66,
+            "artcog_out_tok_per_s": 21.42,
+            "speedup_x": 1.2129,
+            "gain_pct": 21.29
+          },
+          "B4": {
+            "stock_out_tok_per_s": 67.87,
+            "artcog_out_tok_per_s": 75.06,
+            "speedup_x": 1.1059,
+            "gain_pct": 10.59
+          },
+          "B8": {
+            "stock_out_tok_per_s": 133.16,
+            "artcog_out_tok_per_s": 146.39,
+            "speedup_x": 1.0994,
+            "gain_pct": 9.94
+          },
+          "B16": {
+            "stock_out_tok_per_s": 257.32,
+            "artcog_out_tok_per_s": 264.09,
+            "speedup_x": 1.0263,
+            "gain_pct": 2.63
+          },
+          "B32": {
+            "stock_out_tok_per_s": 457.48,
+            "artcog_out_tok_per_s": 445.06,
+            "speedup_x": 0.9729,
+            "gain_pct": -2.71
+          },
+          "B64": {
+            "stock_out_tok_per_s": 806.12,
+            "artcog_out_tok_per_s": 678.81,
+            "speedup_x": 0.8421,
+            "gain_pct": -15.79
+          }
+        },
+        "long_context_multitenant_speedup_x": 1.2533,
+        "long_context_multitenant_gain_pct": 25.33
+      },
+      "comparisons_cb11_vs_stock": {
+        "stock_kv_cache_tokens": 77824,
+        "artcog_kv_cache_tokens": 147456,
+        "kv_cache_token_expansion_x": 1.8947,
+        "kv_cache_token_gain_pct": 89.47,
+        "shared_prefix_concurrency_sweep": {
+          "B1": {
+            "stock_out_tok_per_s": 17.69,
+            "artcog_out_tok_per_s": 19.4,
+            "speedup_x": 1.0967,
+            "gain_pct": 9.67
+          },
+          "B4": {
+            "stock_out_tok_per_s": 68.55,
+            "artcog_out_tok_per_s": 58.61,
+            "speedup_x": 0.855,
+            "gain_pct": -14.5
+          },
+          "B8": {
+            "stock_out_tok_per_s": 134.65,
+            "artcog_out_tok_per_s": 114.12,
+            "speedup_x": 0.8475,
+            "gain_pct": -15.25
+          },
+          "B16": {
+            "stock_out_tok_per_s": 260.84,
+            "artcog_out_tok_per_s": 202.7,
+            "speedup_x": 0.7771,
+            "gain_pct": -22.29
+          },
+          "B32": {
+            "stock_out_tok_per_s": 466.35,
+            "artcog_out_tok_per_s": 351.48,
+            "speedup_x": 0.7537,
+            "gain_pct": -24.63
+          },
+          "B64": {
+            "stock_out_tok_per_s": 834.04,
+            "artcog_out_tok_per_s": 572.25,
+            "speedup_x": 0.6861,
+            "gain_pct": -31.39
+          }
+        },
+        "cold_distinct_concurrency_sweep": {
+          "B1": {
+            "stock_out_tok_per_s": 17.66,
+            "artcog_out_tok_per_s": 19.14,
+            "speedup_x": 1.0838,
+            "gain_pct": 8.38
+          },
+          "B4": {
+            "stock_out_tok_per_s": 67.87,
+            "artcog_out_tok_per_s": 57.23,
+            "speedup_x": 0.8432,
+            "gain_pct": -15.68
+          },
+          "B8": {
+            "stock_out_tok_per_s": 133.16,
+            "artcog_out_tok_per_s": 111.68,
+            "speedup_x": 0.8387,
+            "gain_pct": -16.13
+          },
+          "B16": {
+            "stock_out_tok_per_s": 257.32,
+            "artcog_out_tok_per_s": 202.01,
+            "speedup_x": 0.7851,
+            "gain_pct": -21.49
+          },
+          "B32": {
+            "stock_out_tok_per_s": 457.48,
+            "artcog_out_tok_per_s": 346.15,
+            "speedup_x": 0.7566,
+            "gain_pct": -24.34
+          },
+          "B64": {
+            "stock_out_tok_per_s": 806.12,
+            "artcog_out_tok_per_s": 559.22,
+            "speedup_x": 0.6937,
+            "gain_pct": -30.63
+          }
+        },
+        "long_context_multitenant_speedup_x": 1.135,
+        "long_context_multitenant_gain_pct": 13.5
+      }
+    },
+    "Qwen2.5-7B-Instruct_12GB_Cap": {
+      "cap_budget_gib_approx": 11.899,
+      "stock_bf16": {
+        "boot_succeeded": false,
+        "error_type": "RuntimeError",
+        "error_message": "Engine core initialization failed. See root cause above. Failed core proc(s): {}",
+        "gpu_memory_utilization": 0.54,
+        "kv_cache": {
+          "vllm_log_highlights": [
+            "(EngineCore pid=5544) INFO 12-24 18:12:42 [model_runner.py:461] Model loading took 14.28 GiB memory and 20.146149 seconds",
+            "(EngineCore pid=5544) INFO 12-24 18:12:42 [utils.py:428] Using LBNHC KV cache layout.",
+            "(EngineCore pid=5544) INFO 12-24 18:13:11 [gpu_worker.py:866] Available KV cache memory: -3.53 GiB",
+            "(EngineCore pid=5544) ERROR 12-24 18:13:11 [core.py:1808] ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model and its activations within `gpu_memory_utilization`=0.54; increase it (with the extensible KV cache it defaults to 1.0) or decrease `max_model_len` or `max_num_seqs`. See https://docs.vllm.ai/en/latest/configuration/conserving_memory/ for more details.",
+            "ValueError: No available memory for the cache blocks. The KV cache gets what is left after the model and its activations within `gpu_memory_utilization`=0.54; increase it (with the extensible KV cache it defaults to 1.0) or decrease `max_model_len` or `max_num_seqs`. See https://docs.vllm.ai/en/latest/configuration/conserving_memory/ for more details."
+          ]
+        }
+      },
+      "artcog_cb11": {
+        "boot_succeeded": true,
+        "vllm_version": "0.35.0",
+        "model": "Qwen/Qwen2.5-7B-Instruct",
+        "quantization": "artcog_cb11",
+        "gpu_memory_utilization": 0.54,
+        "max_model_len": 2048,
+        "enable_prefix_caching": true,
+        "enforce_eager": false,
+        "init_and_compile_seconds": 125.689,
+        "nvml_used_before_gib": 0.0029,
+        "nvml_used_after_kv_alloc_gib": 11.0645,
+        "kv_cache": {
+          "num_gpu_blocks": 48,
+          "block_size": 64,
+          "max_kv_cache_tokens": 3072,
+          "available_kv_cache_gib": 0.31,
+          "vllm_log_highlights": [
+            "(EngineCore pid=5717) INFO 12-24 18:14:06 [model_runner.py:461] Model loading took 0.13 GiB memory and 20.668855 seconds",
+            "(EngineCore pid=5717) INFO 12-24 18:14:06 [utils.py:428] Using LBNHC KV cache layout.",
+            "(EngineCore pid=5717) INFO 12-24 18:15:17 [gpu_worker.py:866] Available KV cache memory: 0.31 GiB",
+            "Capturing CUDA graphs (PIECEWISE):   0%|          | 0/7 [00:00<?, ?it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  14%|\u2588\u258d        | 1/7 [00:00<00:00,  9.28it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  29%|\u2588\u2588\u258a       | 2/7 [00:00<00:00,  9.38it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  57%|\u2588\u2588\u2588\u2588\u2588\u258b    | 4/7 [00:00<00:00,  9.92it/s]",
+            "Capturing CUDA graphs (PIECEWISE):  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 6/7 [00:00<00:00, 10.40it/s]",
+            "Capturing CUDA graphs (PIECEWISE): 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 7/7 [00:00<00:00, 10.40it/s]",
+            "Capturing CUDA graphs (FULL):   0%|          | 0/5 [00:00<?, ?it/s]",
+            "Capturing CUDA graphs (FULL):  20%|\u2588\u2588        | 1/5 [00:00<00:00,  9.95it/s]",
+            "Capturing CUDA graphs (FULL):  60%|\u2588\u2588\u2588\u2588\u2588\u2588    | 3/5 [00:00<00:00, 11.26it/s]",
+            "Capturing CUDA graphs (FULL): 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 12.32it/s]",
+            "Capturing CUDA graphs (FULL): 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 5/5 [00:00<00:00, 11.96it/s]",
+            "(EngineCore pid=5717) INFO 12-24 18:15:23 [model_runner.py:1247] Graph capturing finished in 2 secs, took 0.07 GiB",
+            "(EngineCore pid=5717) INFO 12-24 18:15:31 [extensible_kv_cache.py:710] Memory after warmup: 11.08 GiB free, 0.05 GiB committed to the KV cache, 1.03 GiB kept for transient activations (1.03 GiB allocated at peak, 0.72 GiB of torch reservation growth); 48 KV cache blocks (0.16 GiB) fit within the requested 11.9 GiB. Torch may reserve up to 10.66 GiB."
+          ]
+        },
+        "smoke_b4_48tok": {
+          "elapsed_s": 3.3945,
+          "generated_tokens": 192,
+          "aggregate_out_tok_per_s": 56.56,
+          "sample_text": " In the event of asymmetric network partitions, the distributed consensus system may lose quorum, leading to potential split-brain scenarios where different partitions operate inde"
+        }
+      }
+    },
+    "Qwen2.5-1.5B_artcog_exact_vllm": {
+      "boot_succeeded": true,
+      "vllm_version": "0.35.0",
+      "model": "Qwen/Qwen2.5-1.5B",
+      "quantization": "artcog_exact",
+      "gpu_memory_utilization": 0.85,
+      "max_model_len": 1024,
+      "enable_prefix_caching": true,
+      "enforce_eager": true,
+      "init_and_compile_seconds": 350.663,
+      "nvml_used_before_gib": 0.0029,
+      "nvml_used_after_kv_alloc_gib": 18.3535,
+      "kv_cache": {
+        "num_gpu_blocks": 7072,
+        "block_size": 64,
+        "max_kv_cache_tokens": 452608,
+        "available_kv_cache_gib": 12.23,
+        "vllm_log_highlights": [
+          "(EngineCore pid=5970) INFO 12-24 18:16:52 [model_runner.py:461] Model loading took 0.44 GiB memory and 38.457030 seconds",
+          "(EngineCore pid=5970) INFO 12-24 18:16:52 [utils.py:428] Using LBNHC KV cache layout.",
+          "(EngineCore pid=5970) INFO 12-24 18:18:53 [gpu_worker.py:866] Available KV cache memory: 12.23 GiB",
+          "(EngineCore pid=5970) WARNING 12-24 18:21:42 [extensible_kv_cache.py:679] gpu_memory_utilization=0.85 caps this instance at 18.73 GiB, keeping 2.05 GiB of free device memory out of the KV cache. The extensible KV cache is sized from the memory measured after warmup and CUDA graph capture, so vLLM's own use needs no headroom below 1.0. Leave gpu_memory_utilization unset unless it leaves room for memory vLLM does not measure: other processes sharing the GPU (including ones that allocate on it later), the CPU on a unified-memory device, weight transfer buffers for weight updates, or a KV connector's own device buffers.",
+          "(EngineCore pid=5970) INFO 12-24 18:21:42 [extensible_kv_cache.py:710] Memory after warmup: 15.49 GiB free, 0.27 GiB committed to the KV cache, 0.58 GiB kept for transient activations (0.51 GiB allocated at peak, 0.58 GiB of torch reservation growth); 7072 KV cache blocks (12.09 GiB) fit within the requested 18.73 GiB. Torch may reserve up to 3.66 GiB.",
+          "(EngineCore pid=5970) INFO 12-24 18:21:42 [kv_cache_utils.py:1218] GPU KV cache size: 452,608 tokens, Maximum concurrency for 1,024 tokens per request: 442.00x",
+          "(EngineCore pid=5970) INFO 12-24 18:21:42 [extensible_kv_cache.py:546] Extended KV cache to 7072 blocks (12.09 GiB)."
+        ]
+      },
+      "exact_batch_audit": {
+        "b1_token_ids": [
+          14085,
+          59,
+          2359,
+          11520,
+          1242,
+          15159,
+          72,
+          28,
+          16,
+          92,
+          61,
+          77,
+          1124,
+          10374,
+          6066,
+          90
+        ],
+        "b9_row0_token_ids": [
+          14085,
+          59,
+          2359,
+          11520,
+          1242,
+          15159,
+          72,
+          28,
+          16,
+          92,
+          61,
+          77,
+          1124,
+          10374,
+          6066,
+          90
+        ],
+        "exact_token_id_match": true,
+        "max_abs_logprob_diff": 3.993511199951172e-06,
+        "sample_text": "$$\\left(\\sum_{i=1}^n \\mathbb{"
+      }
+    }
+  }
+}

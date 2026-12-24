@@ -1539,6 +1539,7 @@ typedef CUresult (CUDA_CB *pfn_cuEventCreate)(CUevent *, unsigned int);
 typedef CUresult (CUDA_CB *pfn_cuEventDestroy)(CUevent);
 typedef CUresult (CUDA_CB *pfn_cuEventRecord)(CUevent, CUstream);
 typedef CUresult (CUDA_CB *pfn_cuStreamWaitEvent)(CUstream, CUevent, unsigned int);
+typedef CUresult (CUDA_CB *pfn_cuFuncSetAttribute)(CUfunction, int, int);
 
 typedef struct CudaRuntime {
     int                       loaded;
@@ -1646,6 +1647,7 @@ typedef struct CudaRuntime {
     pfn_cuEventDestroy             cuEventDestroy;
     pfn_cuEventRecord              cuEventRecord;
     pfn_cuStreamWaitEvent          cuStreamWaitEvent;
+    pfn_cuFuncSetAttribute         cuFuncSetAttribute;
 } CudaRuntime;
 
 static CudaRuntime g_cuda;
@@ -1737,6 +1739,7 @@ static int ensure_cuda_driver_loaded_locked(void) {
     BIND_CU_FN(g_cuda.cuEventDestroy, h, "cuEventDestroy_v2", "cuEventDestroy");
     BIND_CU_FN(g_cuda.cuEventRecord, h, "cuEventRecord", NULL);
     BIND_CU_FN(g_cuda.cuStreamWaitEvent, h, "cuStreamWaitEvent", NULL);
+    BIND_CU_FN(g_cuda.cuFuncSetAttribute, h, "cuFuncSetAttribute", NULL);
 
     if (!g_cuda.cuInit || !g_cuda.cuDeviceGet || !g_cuda.cuCtxGetCurrent ||
         !g_cuda.cuCtxSetCurrent || !g_cuda.cuDevicePrimaryCtxRetain ||
@@ -1996,6 +1999,15 @@ static int ensure_cuda_context_and_ptx(const char *ptx_path) {
                                     CUresult r2 = g_cuda.cuModuleGetFunction(&g_cuda.fn_cb10_gated_mlp_mma_sm80, g_cuda.module_sm80, "cb10_gated_mlp_mma_sm80_ptx");
                                     CUresult r3 = g_cuda.cuModuleGetFunction(&g_cuda.fn_cb12_gated_mlp_mma_sm80, g_cuda.module_sm80, "cb12_gated_mlp_mma_sm80_ptx");
                                     if (r0 == 0 && r1 == 0 && r2 == 0 && r3 == 0) {
+                                        /* CU_FUNC_ATTRIBUTE_PREFERRED_SHARED_MEMORY_CARVEOUT = 9 -> 100% max shared carveout
+                                           (100 KiB .shared + 28 KiB dedicated L1 on Ampere/Ada: 2 CTAs = 16 warps/SM on
+                                           BM=64 38.9-45.1 KiB Linear GEMM, and 5-8 CTAs/SM on BM=16 12.3-18.4 KiB SwiGLU) */
+                                        if (g_cuda.cuFuncSetAttribute) {
+                                            (void)g_cuda.cuFuncSetAttribute(g_cuda.fn_cb10_mma_gemm_sm80, 9, 100);
+                                            (void)g_cuda.cuFuncSetAttribute(g_cuda.fn_cb12_mma_gemm_sm80, 9, 100);
+                                            (void)g_cuda.cuFuncSetAttribute(g_cuda.fn_cb10_gated_mlp_mma_sm80, 9, 100);
+                                            (void)g_cuda.cuFuncSetAttribute(g_cuda.fn_cb12_gated_mlp_mma_sm80, 9, 100);
+                                        }
                                         g_cuda.has_sm80_mma = 1;
                                     } else {
                                         if (g_cuda.cuModuleUnload) {
@@ -5658,7 +5670,12 @@ static int32_t launch_cb_linear_raw_locked(
         return T4_ERR_BAD_ARGUMENT;
     }
     CUresult cr;
-    if (num_drives <= 4u) {
+    int use_linear_gemv = (num_drives == 1u)
+        || (!g_cuda.has_sm80_mma && num_drives <= 4u)
+        || (k_cols > 1024u && num_drives == 2u && m_rows < 16384u)
+        || (k_cols > 1024u && num_drives == 3u && m_rows < 3584u)
+        || (k_cols > 1024u && num_drives == 4u && (m_rows < 2048u || (scheme_bits != 12u && m_rows <= 2560u)));
+    if (use_linear_gemv) {
         if (scheme_bits == 12u) {
             uint32_t rows_per_cta = (num_drives == 1u)
                 ? ((m_rows >= 16384u) ? 32u : ((m_rows > 4096u) ? 16u : 8u))
@@ -5690,9 +5707,9 @@ static int32_t launch_cb_linear_raw_locked(
             );
         }
     } else if (g_cuda.has_sm80_mma) {
-        uint32_t bn = (num_drives <= 16u) ? 16u : ((num_drives <= 32u) ? 32u : 64u);
-        uint32_t blk_t = (num_drives > 32u) ? 256u : 128u;
-        uint32_t tiles_m = (m_rows + 31u) / 32u;
+        uint32_t bn = (num_drives <= 8u) ? 8u : ((num_drives <= 16u) ? 16u : ((num_drives <= 32u) ? 32u : 64u));
+        uint32_t blk_t = 256u;
+        uint32_t tiles_m = (m_rows + 63u) / 64u;
         uint32_t tiles_n = (num_drives + bn - 1u) / bn;
         if (tiles_m == 0u) tiles_m = 1u;
         if (tiles_n == 0u) tiles_n = 1u;
@@ -5777,7 +5794,10 @@ static int32_t launch_cb_gated_mlp_raw_locked(
     }
     uint32_t inter_rows = m_rows >> 1;
     CUresult cr;
-    if (num_drives <= 4u) {
+    int use_mlp_gemv = (num_drives <= 2u)
+        || (!g_cuda.has_sm80_mma && num_drives <= 4u)
+        || (num_drives == 3u && scheme_bits != 12u);
+    if (use_mlp_gemv) {
         uint32_t ch_per_cta = (num_drives == 1u) ? 16u : 8u;
         uint32_t grid_x = (inter_rows + ch_per_cta - 1u) / ch_per_cta;
         if (grid_x == 0u) grid_x = 1u;
@@ -5802,8 +5822,8 @@ static int32_t launch_cb_gated_mlp_raw_locked(
             );
         }
     } else if (g_cuda.has_sm80_mma) {
-        uint32_t bn = (num_drives <= 16u) ? 16u : ((num_drives <= 32u) ? 32u : 64u);
-        uint32_t blk_t = (num_drives > 32u) ? 256u : 128u;
+        uint32_t bn = (num_drives <= 8u) ? 8u : ((num_drives <= 16u) ? 16u : ((num_drives <= 32u) ? 32u : 64u));
+        uint32_t blk_t = 128u;
         uint32_t tiles_m = (inter_rows + 15u) / 16u;
         uint32_t tiles_n = (num_drives + bn - 1u) / bn;
         if (tiles_m == 0u) tiles_m = 1u;
